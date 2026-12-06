@@ -361,17 +361,69 @@ function extractClauseRef(line, fallbackIndex, currentSectionRef = '', kind = 'p
   return currentSectionRef ? `${currentSectionRef} #${fallbackIndex}` : `#${fallbackIndex}`;
 }
 
+// Chinese, Japanese and Korean do not separate words with spaces. Splitting a whole CJK
+// sentence on whitespace would give one token, so both the similarity measure and the word
+// diff use character-level tokens (bigrams for similarity, single characters for the diff).
+// Numbers, dates and Latin words stay grouped so "30 Tage" / "2026年12月6日" remain readable.
+const CJK_SCRIPT = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Hangul}/u;
+const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu;
+const CJK_DIFF_TOKEN = /[0-9][0-9.,:／/]*(?:\s*(?:年|月|日|号|时|分|秒|万元|亿元|元|万|亿|%|％))?|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|\s+|[^\s]/gu;
+
 // Words for the similarity measure: lower case, with leading/trailing punctuation removed, so
 // "Services" and "Services." (or "(Zuschlag)" and "Zuschlag") count as the same word.
 function tokenizeWords(str) {
-  const words = str
-    .toLowerCase()
-    .split(/\s+/)
-    .map(w => w.replace(/^[^\p{L}\p{N}§€$%]+|[^\p{L}\p{N}§€$%]+$/gu, '') || w)
-    .filter(Boolean);
+  const source = String(str || '').toLowerCase();
+  let words;
+  if (CJK_SCRIPT.test(source)) {
+    words = [];
+    let last = 0;
+    for (const run of source.matchAll(CJK_RUN)) {
+      const before = source.slice(last, run.index);
+      for (const piece of before.split(/\s+/)) {
+        const w = piece.replace(/^[^\p{L}\p{N}§€$%]+|[^\p{L}\p{N}§€$%]+$/gu, '') || piece;
+        if (w) words.push(w);
+      }
+      const chars = Array.from(run[0]);
+      for (let i = 0; i < chars.length - 1; i++) words.push(chars[i] + chars[i + 1]);
+      if (chars.length === 1) words.push(chars[0]);
+      last = run.index + run[0].length;
+    }
+    for (const piece of source.slice(last).split(/\s+/)) {
+      const w = piece.replace(/^[^\p{L}\p{N}§€$%]+|[^\p{L}\p{N}§€$%]+$/gu, '') || piece;
+      if (w) words.push(w);
+    }
+  } else {
+    words = source
+      .split(/\s+/)
+      .map(w => w.replace(/^[^\p{L}\p{N}§€$%]+|[^\p{L}\p{N}§€$%]+$/gu, '') || w)
+      .filter(Boolean);
+  }
   const counts = new Map();
   for (const w of words) counts.set(w, (counts.get(w) || 0) + 1);
   return { words, set: new Set(words), counts };
+}
+
+/** Tokens that concatenate to the original text exactly, for jsdiff's diffArrays. */
+function tokenizeForWordDiff(text) {
+  return String(text || '').match(CJK_DIFF_TOKEN) || [];
+}
+
+/** Turns diffArrays parts back into the compact { value, added, removed } form. */
+function compactCjkDiff(parts) {
+  const out = [];
+  for (const part of parts) {
+    const value = part.value.join('');
+    if (!value) continue;
+    const flags = { value, added: Boolean(part.added), removed: Boolean(part.removed) };
+    const last = out[out.length - 1];
+    if (last && Boolean(last.added) === flags.added && Boolean(last.removed) === flags.removed) {
+      last.value += value;
+    } else {
+      out.push(flags);
+    }
+  }
+  return out;
 }
 
 /* ── PDF line joining ──────────────────────────────────────────────────── */
@@ -1002,6 +1054,22 @@ function computeCleanWordDiff(oldText, newText) {
       { value: oldText, removed: true },
       { value: newText, added: true },
     ];
+  }
+
+  // CJK text has no spaces: diffWordsWithSpace would replace a whole sentence. Tokens from
+  // tokenizeForWordDiff keep numbers/dates together and still reproduce both texts exactly.
+  if (CJK_SCRIPT.test(oldText) || CJK_SCRIPT.test(newText)) {
+    const aTokens = tokenizeForWordDiff(oldText);
+    const bTokens = tokenizeForWordDiff(newText);
+    const cjkMax = Math.max(30, Math.floor(WORD_DIFF_MAX_WORK / Math.max(1, aTokens.length + bTokens.length)));
+    const rawCjk = typeof diffLib.diffArrays === 'function'
+      ? diffLib.diffArrays(aTokens, bTokens, { maxEditLength: cjkMax })
+      : null;
+    if (rawCjk) {
+      const compact = compactCjkDiff(rawCjk);
+      const cleaned = mergeFragmentedChanges(compact);
+      return wordDiffPreservesTexts(cleaned, oldText, newText) ? cleaned : compact;
+    }
   }
 
   // diffWordsWithSpace yields about two tokens (word + whitespace) per word.

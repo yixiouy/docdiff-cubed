@@ -2,7 +2,7 @@
 
 ## Architectural Security Guarantees
 
-Doc Diff is designed for comparing confidential legal contracts, tenders, and financial schedules (`Urkalkulation`) where uploading files to third-party servers is prohibited under GDPR (DSGVO), NDAs, or professional secrecy rules:
+Doc Diff Cubed is a fork of Doc Diff, designed for comparing confidential legal contracts, tenders, and financial schedules (`Urkalkulation`) where uploading files to third-party servers is prohibited under GDPR (DSGVO), NDAs, or professional secrecy rules:
 
 1. **Enforced Content Security Policy (`connect-src 'none'`):**
    The HTML document embeds a strict Content Security Policy in `<head>`:
@@ -17,4 +17,4 @@ Doc Diff is designed for comparing confidential legal contracts, tenders, and fi
 
 ## Reporting a Vulnerability
 
-If you discover a security or privacy issue (such as a DOM XSS vector or CSP bypass), please report it privately via [GitHub Security Advisories](https://github.com/tschnorpfeil/docdiff/security/advisories/new).
+If you discover a security or privacy issue (such as a DOM XSS vector or CSP bypass), please report it privately via [GitHub Security Advisories](https://github.com/yixiouy/docdiff-cubed/security/advisories/new). Issues that affect the original Doc Diff code base should also be reported upstream at [tschnorpfeil/docdiff](https://github.com/tschnorpfeil/docdiff/security/advisories/new).

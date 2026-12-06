@@ -282,46 +282,59 @@ function renderMarkerOnlyHtml(row, side, query, allowMarkerGrid = true) {
 
 // The landing page markup is static (src/template.html); this only reflects which
 // versions are already loaded in its two slots.
-function updateLandingSlots(left, right) {
-  [
-    { side: 'left', info: left, name: state.leftName, fmt: state.leftFormat, titleKey: 'slotLeftTitle' },
-    { side: 'right', info: right, name: state.rightName, fmt: state.rightFormat, titleKey: 'slotRightTitle' },
-  ].forEach(({ side, info, name, fmt, titleKey }) => {
-    const slot = document.getElementById(`lp-slot-${side}`);
-    if (!slot) return;
-    const loaded = info.blocks > 0;
-    const otherLoaded = side === 'left' ? right.blocks > 0 : left.blocks > 0;
-    slot.classList.toggle('is-loaded', loaded);
-    slot.classList.toggle('is-next-step', !loaded && (side === 'left' || otherLoaded));
+function updateLandingSlots() {
+  const slots = ['a', 'b', 'c'];
+  const titles = { a: 'slotLeftTitle', b: 'slotMiddleTitle', c: 'slotRightTitle' };
+  const letters = { a: 'A', b: 'B', c: 'C' };
+  const names = { a: 'left', b: 'middle', c: 'right' };
+  const infos = slots.map(docSlotInfo);
+  const nextEmpty = slots.findIndex((s, i) => infos[i].blocks === 0);
 
-    const titleEl = document.getElementById(`lp-${side}-title`);
-    const hintEl = document.getElementById(`lp-${side}-hint`);
-    const ctaEl = document.getElementById(`lp-${side}-cta`);
-    const clearBtn = document.getElementById(`lp-clear-${side}`);
+  slots.forEach((slot, i) => {
+    const el = document.getElementById(`lp-slot-${names[slot]}`);
+    if (!el) return;
+    const info = infos[i];
+    const loaded = info.blocks > 0;
+    el.dataset.dropLabel = `${letters[slot]} · ${t(titles[slot])}`;
+    el.classList.toggle('is-loaded', loaded);
+    el.classList.toggle('is-next-step', !loaded && i === nextEmpty);
+
+    const titleEl = document.getElementById(`lp-${names[slot]}-title`);
+    const hintEl = document.getElementById(`lp-${names[slot]}-hint`);
+    const ctaEl = document.getElementById(`lp-${names[slot]}-cta`);
+    const clearBtn = document.getElementById(`lp-clear-${names[slot]}`);
     if (loaded) {
-      const parts = [t(titleKey)];
+      const parts = [t(titles[slot])];
+      const fmt = state.docs[slot].format;
       if (fmt && fmt !== 'DEMO') parts.push(fmt);
       if (info.pages > 1) parts.push(formatMsg('metaPages', { n: info.pages }));
       parts.push(info.blocks === 1 ? t('metaParasOne') : formatMsg('metaParas', { n: info.blocks }));
-      titleEl.textContent = name || t(titleKey);
-      titleEl.removeAttribute('data-i18n');
-      hintEl.textContent = `${t('lpLoaded')} · ${parts.join(' · ')}`;
-      hintEl.removeAttribute('data-i18n');
-      ctaEl.removeAttribute('data-i18n');
-      ctaEl.textContent = t('lpChangeFile');
-    } else {
-      titleEl.setAttribute('data-i18n', titleKey);
-      titleEl.textContent = t(titleKey);
-      // The formats are named once, under both slots.
-      hintEl.textContent = '';
-      ctaEl.setAttribute('data-i18n', 'slotChoose');
-      ctaEl.textContent = t('slotChoose');
+      if (titleEl) {
+        titleEl.textContent = state.docs[slot].name || t(titles[slot]);
+        titleEl.removeAttribute('data-i18n');
+      }
+      if (hintEl) {
+        hintEl.textContent = `${t('lpLoaded')} · ${parts.join(' · ')}`;
+        hintEl.removeAttribute('data-i18n');
+      }
+      if (ctaEl) {
+        ctaEl.removeAttribute('data-i18n');
+        ctaEl.textContent = t('lpChangeFile');
+      }
+    } else if (titleEl) {
+      titleEl.setAttribute('data-i18n', titles[slot]);
+      titleEl.textContent = t(titles[slot]);
+      if (hintEl) hintEl.textContent = '';
+      if (ctaEl) {
+        ctaEl.setAttribute('data-i18n', 'slotChoose');
+        ctaEl.textContent = t('slotChoose');
+      }
     }
     if (clearBtn) clearBtn.hidden = !loaded;
   });
+  if (typeof updateLandingCompareButton === 'function') updateLandingCompareButton();
 }
 
-// File facts for the documents popover: "PDF · 3 Seiten · 31 Absätze".
 function updateColumnMeta(side) {
   const metaEl = document.getElementById(side === 'left' ? 'meta-left' : 'meta-right');
   if (!metaEl) return;

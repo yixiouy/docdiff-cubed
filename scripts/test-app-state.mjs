@@ -313,7 +313,32 @@ let groups = 0;
   assert.equal(r2.reviews[rejected.key].pageNum, 2);
   assert.equal(r2.history.undo[0].reviews[accepted.key].status, 'accepted', 'v2 history carries review status');
   assert.equal(r2.view.mode, 'inline');
-  bad({ ...v2, version: 3 }, 'sessionErrorVersion');
+  bad({ ...v2, version: 4 }, 'sessionErrorVersion');
+
+  // Version 3 keeps all three versions and the three-way view settings.
+  const v3 = {
+    ...v2,
+    version: 3,
+    documents: {
+      ...v2.documents,
+      a: { name: 'A.txt', format: 'TXT', text: 'A' },
+      b: { name: 'B.txt', format: 'TXT', text: 'B' },
+      c: { name: 'C.txt', format: 'TXT', text: 'C' },
+    },
+    view: { ...v2.view, threeWay: { mode: 'bc', chosen: true, layers: { ab: false, bc: true } } },
+  };
+  const r3 = ok(v3);
+  assert.equal(r3.version, undefined, 'validate returns a normalised object, not the raw version');
+  assert.equal(r3.tri.mode, 'bc');
+  assert.equal(r3.tri.chosen, true);
+  assert.equal(r3.tri.layers.ab, false);
+  assert.equal(r3.tri.docs.c.text, 'C');
+  const badDocs = JSON.parse(JSON.stringify(v3)); delete badDocs.documents.c;
+  bad(badDocs);
+  const badMode = JSON.parse(JSON.stringify(v3)); badMode.view.threeWay.mode = 'xy';
+  bad(badMode);
+  const badLayer = JSON.parse(JSON.stringify(v3)); badLayer.view.threeWay.layers.ab = 'yes';
+  bad(badLayer);
   bad({ ...v2, view: { ...v2.view, mode: 'pages' } });
   bad({ ...v2, history: { undo: ['B'], redo: [] } });
   bad({ ...v1, history: { undo: [{ text: 'B', reviews: [] }], redo: [] } });
@@ -420,14 +445,18 @@ let groups = 0;
 {
   const files = { 0: { name: 'old.docx' }, 1: { name: 'new.docx' }, length: 2 };
   const calls = [];
-  const ctx = { files, clearImportNotice() {}, async handleFileUpload(file, side) {
+  const ctx = { files,
+    state: { docs: { a: { text: '' }, b: { text: '' }, c: { text: '' } } },
+    document: { body: { classList: { contains: () => false } } },
+    updateLandingSlots() {}, updateLandingCompareButton() {},
+    clearImportNotice() {}, async handleFileUpload(file, side, opts) {
     calls.push([file?.name, side]);
     delete files[0]; delete files[1]; files.length = 0;
   } };
   vm.createContext(ctx);
   vm.runInContext('async ' + extractFunction(read('09-import.js'), 'handleDropFiles'), ctx);
   await vm.runInContext("handleDropFiles(files, 'left')", ctx);
-  assert.deepEqual(calls, [['old.docx', 'left'], ['new.docx', 'right']]);
+  assert.deepEqual(calls, [['old.docx', 'a'], ['new.docx', 'b']]);
   groups++;
 }
 

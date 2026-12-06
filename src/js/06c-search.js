@@ -34,6 +34,7 @@ function getViewportRowNumber() {
 }
 
 function applySearchQuery(value) {
+  if (typeof isTriMode === 'function' && isTriMode()) return applyTriSearch(value);
   const prevQuery = state.searchQuery;
   state.searchQuery = value;
   if (searchHighlightJob) {
@@ -150,6 +151,7 @@ function highlightCurrentMatch(scroll) {
 }
 
 function stepSearch(dir) {
+  if (typeof isTriMode === 'function' && isTriMode()) return stepTriSearch(dir);
   const n = searchNav.marks.length;
   if (!n) return;
   // Marks may have been re-rendered (edit, review): refresh the list first.

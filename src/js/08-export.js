@@ -784,9 +784,37 @@ function getFinalBlocks() {
 
 // The print view requested from the export menu; Ctrl/Cmd+P prints the current view.
 let requestedPrintKind = null;
+// Set only by the three-way print export; a plain Ctrl/Cmd+P in the three-way view
+// prints the same three columns.
+let requestedTriLayout = null;
 
 function preparePrintView() {
   if (typeof ensureComparisonCurrent === 'function') ensureComparisonCurrent();
+  if (requestedTriLayout || (typeof isTriMode === 'function' && isTriMode() && !state.alignedRows.length)) {
+    const triLayout = requestedTriLayout || (state.viewMode === 'inline' ? 'stack' : 'columns');
+    let triView = document.getElementById('print-view');
+    if (!triView) {
+      triView = document.createElement('div');
+      triView.id = 'print-view';
+      triView.className = 'print-view';
+      triView.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(triView);
+    }
+    setSafeContainerHtml(triView, buildTriPrintHtml(new Date(), triLayout));
+    let triStyle = document.getElementById('print-page-style');
+    if (!triStyle) {
+      triStyle = document.createElement('style');
+      triStyle.id = 'print-page-style';
+      document.head.appendChild(triStyle);
+    }
+    const triOrientation = triLayout === 'columns' ? 'landscape' : 'portrait';
+    const triFooter = `${triVersionName('c')} ${t('exportVs')} ${triVersionName('a')}`;
+    triStyle.textContent = `@media print { @page { size: A4 ${triOrientation}; margin: 14mm 12mm 16mm;
+    @bottom-left { content: ${cssString(triFooter)}; font: 7.5pt sans-serif; color: #444; }
+    @bottom-right { content: ${cssString(`${t('pageLabel')} `)} counter(page) ${cssString(` ${t('pageOf')} `)} counter(pages); font: 7.5pt sans-serif; color: #444; } } }`;
+    document.body.classList.add('has-print-view');
+    return;
+  }
   if (!state.alignedRows.length) return;
   const kind = requestedPrintKind || (state.viewMode === 'inline' ? 'inline' : 'split');
   const date = new Date();
@@ -818,6 +846,7 @@ function preparePrintView() {
 
 function cleanupPrintView() {
   requestedPrintKind = null;
+  requestedTriLayout = null;
   document.body.classList.remove('has-print-view');
   const view = document.getElementById('print-view');
   if (view) view.remove();
@@ -926,6 +955,15 @@ function startPrint(kind) {
 }
 
 function handleExportAction(type) {
+  if (typeof isTriMode === 'function' && isTriMode() && type.indexOf('tri-') === 0) {
+    if (typeof handleTriExportAction === 'function') handleTriExportAction(type);
+    return;
+  }
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    // The pair menu is hidden in the three-way view; never export the projected pair by accident.
+    if (typeof showToast === 'function') showToast(t('triExportUnsupported'));
+    return;
+  }
   // Commit an inline edit that is still open so the export reflects it.
   const openEditor = document.querySelector('.clause-inline-editor');
   if (openEditor) openEditor.blur();
@@ -976,13 +1014,16 @@ function updateExportMenuTexts() {
 
 /** Really disables the export triggers (not just visually) while no comparison is available. */
 function syncExportAvailability() {
-  const available = document.body.classList.contains('is-comparing') && state.alignedRows.length > 0;
+  const tri = typeof isTriMode === 'function' && isTriMode();
+  const available =
+    document.body.classList.contains('is-comparing') && (tri ? state.triRows.length > 0 : state.alignedRows.length > 0);
   for (const id of ['btn-export-menu', 'mob-btn-export']) {
     const btn = document.getElementById(id);
     if (!btn) continue;
     btn.disabled = !available;
     btn.setAttribute('aria-disabled', String(!available));
   }
+  if (typeof applyExportScope === 'function') applyExportScope();
   if (!available && typeof closeMenu === 'function') closeMenu('export-menu', false);
 }
 

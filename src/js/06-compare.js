@@ -3,6 +3,10 @@
 // runComparison() itself lives in 06a-compare-async.js.
 function applyComparisonResult(request, result, opts = {}) {
   lastComparison = { request, result };
+  document.body.classList.remove('mode-tri');
+  if (triView) triView.hidden = true;
+  state.triRows = [];
+  state.triItems = [];
   state.rightAllBlocks = result.allRightBlocks;
   state.filteredHfCount = result.filteredHfCount;
 
@@ -48,6 +52,7 @@ function applyComparisonResult(request, result, opts = {}) {
     closeSearch(false);
 
     // Panes stay hidden until both versions exist; the landing slots show what is loaded.
+    if (emptyLaunchpad) emptyLaunchpad.hidden = false;
     setSafeContainerHtml(sheetLeft, '');
     setSafeContainerHtml(sheetRight, '');
     setSafeContainerHtml(sheetUnified, '');
@@ -151,6 +156,7 @@ function applyComparisonResult(request, result, opts = {}) {
 }
 
 function activeDocPane() {
+  if (typeof isTriMode === 'function' && isTriMode()) return triScroll;
   return state.viewMode === 'inline' ? paneUnified : paneRight;
 }
 
@@ -176,34 +182,26 @@ function updateHfMenuItem() {
 
 function loadSampleComparison() {
   const sample = SAMPLES[state.lang] || SAMPLES.de;
-  state.leftName = t('sampleLeftName');
-  state.leftFormat = 'DEMO';
-  state.leftText = sample.v1;
-  state.rightName = t('sampleRightName');
-  state.rightFormat = 'DEMO';
-  state.rightText = sample.v2;
-  state.docSources = { left: null, right: null };
+  const names = [t('sampleLeftName'), t('sampleMiddleName'), t('sampleRightName')];
+  const texts = [sample.v1, sample.v2, sample.v3];
+  ['a', 'b', 'c'].forEach((slot, i) => {
+    const doc = state.docs[slot];
+    doc.text = texts[i];
+    doc.name = names[i];
+    doc.format = 'DEMO';
+    doc.source = null;
+  });
+  state.triMode = 'tri';
+  state.triModeChosen = false;
+  state.triLayers = { ab: true, bc: true };
+  resetReviews();
   resetEditHistory();
-  runComparison();
+  setTriMode('tri', { auto: true });
 }
 
 function clearLandingSide(side) {
-  cancelPendingUploads(side);
-  if (side === 'left') {
-    state.leftText = '';
-    state.leftName = '';
-    state.leftFormat = '';
-    state.docSources.left = null;
-    document.getElementById('file-input-left').value = '';
-  } else {
-    state.rightText = '';
-    state.rightName = '';
-    state.rightFormat = '';
-    state.docSources.right = null;
-    resetEditHistory();
-    document.getElementById('file-input-right').value = '';
-  }
-  runComparison();
+  const slot = normalizeSlot(side);
+  clearDocSlot(slot);
   const btn = document.getElementById(`btn-empty-upload-${side}`);
   if (btn) btn.focus();
 }
@@ -213,22 +211,25 @@ function bindEmptyStateButtons() {
   if (landingBound) return;
   landingBound = true;
 
-  const slotLeft = document.getElementById('lp-slot-left');
-  const slotRight = document.getElementById('lp-slot-right');
   [
-    { el: slotLeft, side: 'left', inputId: 'file-input-left' },
-    { el: slotRight, side: 'right', inputId: 'file-input-right' },
-  ].forEach(({ el, side, inputId }) => {
+    { slot: 'a', name: 'left', inputId: 'file-input-left' },
+    { slot: 'b', name: 'middle', inputId: 'file-input-middle' },
+    { slot: 'c', name: 'right', inputId: 'file-input-right' },
+  ].forEach(({ slot, name, inputId }) => {
+    const el = document.getElementById(`lp-slot-${name}`);
     if (!el) return;
-    document
-      .getElementById(`btn-empty-upload-${side}`)
-      .addEventListener('click', () => document.getElementById(inputId).click());
-    const clearBtn = document.getElementById(`lp-clear-${side}`);
-    if (clearBtn) clearBtn.addEventListener('click', () => clearLandingSide(side));
+    const btn = document.getElementById(`btn-empty-upload-${name}`);
+    if (btn) btn.addEventListener('click', () => document.getElementById(inputId).click());
+    const clearBtn = document.getElementById(`lp-clear-${name}`);
+    if (clearBtn) clearBtn.addEventListener('click', () => clearLandingSide(name));
     el.addEventListener('dragover', e => {
       e.preventDefault();
       e.stopPropagation();
-      el.classList.add('drag-over');
+      if (typeof markDropTarget === 'function') {
+        markDropTarget(el, e.dataTransfer && e.dataTransfer.items ? e.dataTransfer.items.length : 1);
+      } else {
+        el.classList.add('drag-over');
+      }
     });
     el.addEventListener('dragleave', () => {
       el.classList.remove('drag-over');
@@ -239,7 +240,7 @@ function bindEmptyStateButtons() {
       el.classList.remove('drag-over');
       dragCounter = 0;
       document.body.classList.remove('is-dragging-file');
-      await handleDropFiles(e.dataTransfer.files, side);
+      await handleDropFiles(e.dataTransfer.files, slot);
     });
   });
 
@@ -251,8 +252,8 @@ function bindEmptyStateButtons() {
       e.preventDefault();
       dragCounter = 0;
       document.body.classList.remove('is-dragging-file');
-      const defaultSide = state.leftText && !state.rightText ? 'right' : 'left';
-      await handleDropFiles(e.dataTransfer.files, defaultSide);
+      const empty = ['a', 'b', 'c'].find(s => !state.docs[s].text) || 'a';
+      await handleDropFiles(e.dataTransfer.files, empty);
     });
   }
 
@@ -262,6 +263,10 @@ function bindEmptyStateButtons() {
 
   document.querySelectorAll('.btn-open-privacy').forEach(btn => {
     btn.addEventListener('click', () => document.getElementById('privacy-modal').showModal());
+  });
+
+  document.querySelectorAll('.btn-open-about').forEach(btn => {
+    btn.addEventListener('click', () => document.getElementById('about-modal').showModal());
   });
 
   document.querySelectorAll('.btn-load-sample').forEach(btn => {
@@ -726,6 +731,9 @@ function itemHasNumericChange(item) {
 
 // List items under the active list filter (search never filters the list).
 function getFilteredListItems() {
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    return state.triItems.filter(item => state.triFilter === 'all' || item.transitions.includes(state.triFilter));
+  }
   const f = state.sidebarFilter;
   const s = state.statusFilter;
   return state.listItems.filter(item => {
@@ -738,6 +746,7 @@ function getFilteredListItems() {
 const getFilteredChangeRows = getFilteredListItems;
 
 function updateSidebarHeaderState() {
+  if (typeof isTriMode === 'function' && isTriMode()) return updateTriSidebarHeader();
   const total = state.listItems.length;
   const counts = getChangeCounts();
   const review = getReviewCounts();
@@ -796,6 +805,11 @@ function updateSidebarHeaderState() {
 }
 
 function renderSidebarList(bothLoaded) {
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    updateTriSidebarHeader();
+    renderTriSidebar();
+    return;
+  }
   updateSidebarHeaderState();
   if (!bothLoaded) {
     setSafeContainerHtml(sidebarList, '');

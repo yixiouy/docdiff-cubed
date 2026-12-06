@@ -161,6 +161,10 @@ function runComparisonInWorker(request, onProgress) {
 // Entry point for every (re-)comparison. Returns a promise that settles once the result for
 // this call has been applied, or once it was superseded by a newer call.
 function runComparison(options = {}) {
+  if (typeof isTriMode === 'function' && isTriMode() && !options.forcePair) {
+    return runTriComparison(options);
+  }
+  if (typeof syncDocsFromProjection === 'function' && !options.forcePair) syncDocsFromProjection();
   const seq = ++compareSeq;
   const request = buildComparisonRequest();
   const size = request.leftText.length + request.rightText.length;

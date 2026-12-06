@@ -19,6 +19,7 @@ function updateStepper() {
 
 // J / K and the arrows: next / previous OPEN change while there is one, otherwise every change.
 function stepChange(direction) {
+  if (typeof isTriMode === 'function' && isTriMode()) return stepTriChange(direction);
   const pool = getFilteredListItems();
   if (!pool.length) return;
   const open = pool.filter(item => item.status === 'open');
@@ -66,7 +67,7 @@ document.getElementById('mob-btn-next').addEventListener('click', () => stepChan
 
 /* ── Menus (menu button pattern) and the documents popover ──────────────── */
 
-const MENU_TRIGGERS = { 'view-menu': 'btn-view-menu', 'export-menu': 'btn-export-menu', 'more-menu': 'btn-more' };
+const MENU_TRIGGERS = { 'view-menu': 'btn-view-menu', 'export-menu': 'btn-export-menu', 'more-menu': 'btn-more', 'lang-menu': 'btn-lang' };
 // `var`: also read by 08-export.js while the scripts are still loading.
 var openMenuState = null; // { id, trigger }
 
@@ -244,6 +245,13 @@ document.getElementById('more-menu').addEventListener('click', e => {
     openMenu('view-menu', trigger);
     return;
   }
+  if (item.id === 'menu-lang') {
+    e.stopPropagation();
+    closeMenu('more-menu', false);
+    // #btn-lang is hidden in the comparison view; anchor the menu to the visible menu button.
+    openMenu('lang-menu', document.getElementById('btn-more') || trigger);
+    return;
+  }
   closeMenu('more-menu', returnFocus);
   switch (item.id) {
     case 'btn-clear':
@@ -257,6 +265,9 @@ document.getElementById('more-menu').addEventListener('click', e => {
       break;
     case 'menu-lang':
       toggleLanguage();
+      break;
+    case 'btn-about-info':
+      aboutModal.showModal();
       break;
     case 'btn-privacy-info':
       privacyModal.showModal();
@@ -327,6 +338,11 @@ function toggleOnlyChanges() {
   state.onlyChanges = !state.onlyChanges;
   document.body.classList.toggle('only-changes', state.onlyChanges);
   setMenuChecked('btn-only-changes', state.onlyChanges);
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    renderTriDoc();
+    if (state.activeRowId) selectTriRow(state.activeRowId, false, false, { keepIfVisible: true });
+    return;
+  }
   requestAnimationFrame(() => {
     scheduleRulerDraw();
     const el = state.activeRowId && getRowElements(state.activeRowId)[state.viewMode === 'inline' ? 'u' : 'r'];
@@ -453,7 +469,7 @@ function isShortcutFocusContext(el) {
   if (isTextEntryElement(el) || (el.closest && el.closest('[contenteditable], .clause-inline-editor, dialog'))) {
     return false;
   }
-  return Boolean(el.closest && el.closest('#pane-left, #pane-right, #pane-unified, #sidebar-list, .review-bar, .stepper'));
+  return Boolean(el.closest && el.closest('#pane-left, #pane-right, #pane-unified, #tri-scroll, #sidebar-list, .review-bar, .stepper'));
 }
 
 window.addEventListener('keydown', e => {
@@ -526,9 +542,52 @@ window.addEventListener('keydown', e => {
 
 /* ── Starting over, languages, theme ───────────────────────────────────── */
 
+/**
+ * Back to the start page without a running comparison. Loaded versions stay in their
+ * slots, so closing one version of three does not throw the other two away.
+ */
+function leaveComparison() {
+  document.body.classList.remove('is-comparing', 'mode-tri', 'has-docs');
+  const tri = document.getElementById('tri-view');
+  if (tri) tri.hidden = true;
+  // The three-way view hides the start page directly; a pair comparison hides it via CSS.
+  const launchpad = document.getElementById('empty-launchpad');
+  if (launchpad) launchpad.hidden = false;
+  state.triRows = [];
+  state.triItems = [];
+  state.alignedRows = [];
+  state.changeRows = [];
+  state.listItems = [];
+  state.activeRowId = null;
+  state.hoveredRowId = null;
+  if (typeof cancelPaneRender === 'function') cancelPaneRender();
+  if (typeof resetRowLayoutRegistry === 'function') resetRowLayoutRegistry();
+  if (typeof closeSearch === 'function') closeSearch(false);
+  if (typeof removeReviewBar === 'function') removeReviewBar();
+  if (typeof renderSidebarList === 'function') renderSidebarList(false);
+  if (typeof clearRuler === 'function') clearRuler();
+  if (typeof updateStepper === 'function') updateStepper();
+  if (typeof updateUndoRedoButtons === 'function') updateUndoRedoButtons();
+  if (typeof updateLandingSlots === 'function') updateLandingSlots();
+  const heading = document.getElementById('landing-title');
+  if (heading) heading.focus({ preventScroll: true });
+}
+
+/**
+ * "New comparison": empties all three slots and returns to the start page. The files
+ * on disk are untouched; this only forgets what was loaded in this tab.
+ */
 function clearComparison() {
   cancelPendingUploads();
   closeSearch(false);
+  ['a', 'b', 'c'].forEach(slot => {
+    const doc = state.docs[slot];
+    if (!doc) return;
+    doc.text = '';
+    doc.name = '';
+    doc.format = '';
+    doc.source = null;
+  });
   state.leftText = '';
   state.rightText = '';
   state.leftName = '';
@@ -536,17 +595,35 @@ function clearComparison() {
   state.leftFormat = '';
   state.rightFormat = '';
   state.docSources = { left: null, right: null };
+  state.rightAllBlocks = [];
+  state.filteredHfCount = 0;
+  state.triMode = 'ab';
+  state.triModeChosen = false;
+  state.triLayers = { ab: true, bc: true };
   state.activeRowId = null;
   state.hoveredRowId = null;
   state.sidebarFilter = 'all';
   state.statusFilter = 'all';
   state.searchQuery = '';
   state.pageBreaks = null;
+  state.onlyChanges = false;
+  document.body.classList.remove('only-changes');
+  if (typeof setMenuChecked === 'function') setMenuChecked('btn-only-changes', false);
   resetEditHistory();
+  resetReviews();
   searchInput.value = '';
-  fileInputLeft.value = '';
-  fileInputRight.value = '';
-  runComparison();
+  ['file-input-left', 'file-input-middle', 'file-input-right'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.value = '';
+  });
+  if (typeof setTriFilter === 'function') setTriFilter('all');
+  leaveComparison();
+  updateFileLabels();
+  updateLandingSlots();
+  updateLandingCompareButton();
+  if (typeof updateTriModeUI === 'function') updateTriModeUI();
+  if (typeof syncExportAvailability === 'function') syncExportAvailability();
+  if (typeof announce === 'function') announce(t('announceNewComparison'));
 }
 
 // A hosted page pinned to one language points browsers set to the other language to their page.
@@ -554,7 +631,10 @@ function clearComparison() {
   const hint = document.getElementById('lang-hint');
   const link = document.getElementById('lang-hint-link');
   if (!hint || !link || !pageLang || !/^https?:$/.test(location.protocol)) return;
-  const browserLang = (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en';
+  const rawLang = (navigator.language || '').toLowerCase();
+  // There is no hosted Chinese page, so do not point Chinese browsers at the English one.
+  if (rawLang.startsWith('zh')) return;
+  const browserLang = rawLang.startsWith('de') ? 'de' : 'en';
   if (browserLang === pageLang) return;
   link.textContent = I18N[browserLang].otherPageHint;
   link.lang = browserLang;
@@ -562,33 +642,82 @@ function clearComparison() {
   hint.hidden = false;
 })();
 
-function toggleLanguage() {
+function setLanguage(next) {
+  if (!I18N[next] || next === state.lang) return;
   const langHint = document.getElementById('lang-hint');
   if (langHint) langHint.hidden = true;
   const previousSample = SAMPLES[state.lang] || SAMPLES.de;
+  const clean = Object.keys(state.reviews).length === 0 && state.undoStack.length === 0 && state.redoStack.length === 0;
   const pristineDemo = state.leftFormat === 'DEMO' && state.rightFormat === 'DEMO' &&
-    state.leftText === previousSample.v1 && state.rightText === previousSample.v2 &&
-    Object.keys(state.reviews).length === 0 && state.undoStack.length === 0 && state.redoStack.length === 0;
-  state.lang = state.lang === 'de' ? 'en' : 'de';
-  if (pristineDemo) {
+    state.leftText === previousSample.v1 && state.rightText === previousSample.v2 && clean;
+  const pristineTri = clean && ['a', 'b', 'c'].every((slot, i) =>
+    state.docs[slot].format === 'DEMO' && state.docs[slot].text === previousSample[`v${i + 1}`]
+  );
+  state.lang = next;
+  if (pristineDemo || pristineTri) {
     const sample = SAMPLES[state.lang] || SAMPLES.de;
-    state.leftName = t('sampleLeftName');
-    state.leftText = sample.v1;
-    state.rightName = t('sampleRightName');
-    state.rightText = sample.v2;
+    if (pristineDemo) {
+      state.leftName = t('sampleLeftName');
+      state.leftText = sample.v1;
+      state.rightName = t('sampleRightName');
+      state.rightText = sample.v2;
+    }
+    if (pristineTri) {
+      const names = [t('sampleLeftName'), t('sampleMiddleName'), t('sampleRightName')];
+      ['a', 'b', 'c'].forEach((slot, i) => {
+        state.docs[slot].name = names[i];
+        state.docs[slot].text = sample[`v${i + 1}`];
+      });
+    }
     resetEditHistory();
   }
   applyTranslationsToStaticDom();
+  // The About dialog shows the version with a translated prefix.
+  const aboutVersion = document.getElementById('about-version');
+  if (aboutVersion && typeof DOCDIFF_APP_VERSION === 'string') {
+    aboutVersion.textContent = tf('aboutVersion', { v: DOCDIFF_APP_VERSION });
+  }
   runComparison();
 }
-document.getElementById('btn-lang').addEventListener('click', toggleLanguage);
+// Keep a cycling wrapper for the footer link; the visible controls open the language menu.
+function toggleLanguage() {
+  const order = ['de', 'en', 'zh'];
+  const next = order[(order.indexOf(state.lang) + 1) % order.length];
+  // The isolated state test extracts this function on its own; keep the fallback.
+  if (typeof setLanguage === 'function') setLanguage(next);
+  else state.lang = next;
+}
+// The generic MENU_TRIGGERS loop already opens/closes #lang-menu from #btn-lang.
+document.getElementById('lang-menu').addEventListener('click', e => {
+  const item = e.target.closest('[data-lang]');
+  if (!item) return;
+  e.stopPropagation();
+  closeMenu('lang-menu', false);
+  setLanguage(item.getAttribute('data-lang'));
+});
 const footerLangLink = document.getElementById('footer-lang-link');
 if (footerLangLink) {
   footerLangLink.addEventListener('click', e => {
-    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-      e.preventDefault();
-      toggleLanguage();
+    e.preventDefault();
+    closeAllMenus(false);
+    openMenu('lang-menu', footerLangLink);
+  });
+}
+
+// The brand is a home button: leave the comparison and return to the start page,
+// keeping the loaded versions in their slots so they can still be compared again.
+const homeBtn = document.getElementById('btn-home');
+if (homeBtn) {
+  homeBtn.addEventListener('click', () => {
+    closeAllMenus(false);
+    closeFilesPop(false);
+    if (typeof hideTooltip === 'function') hideTooltip();
+    if (document.body.classList.contains('is-comparing')) {
+      leaveComparison();
+      if (typeof syncExportAvailability === 'function') syncExportAvailability();
     }
+    const heading = document.getElementById('landing-title');
+    if (heading) heading.focus({ preventScroll: true });
   });
 }
 
@@ -619,12 +748,12 @@ if (window.matchMedia) {
 }
 
 document.getElementById('btn-swap-docs').addEventListener('click', () => {
-  [state.leftText, state.rightText] = [state.rightText, state.leftText];
-  [state.leftName, state.rightName] = [state.rightName, state.leftName];
-  [state.leftFormat, state.rightFormat] = [state.rightFormat, state.leftFormat];
-  state.docSources = { left: state.docSources.right, right: state.docSources.left };
-  resetEditHistory();
-  runComparison();
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    closeFilesPop(false);
+    openReorderPanel();
+    return;
+  }
+  if (typeof swapDocuments === 'function') swapDocuments();
   btnFiles.focus();
 });
 
@@ -632,50 +761,54 @@ document.getElementById('btn-swap-docs').addEventListener('click', () => {
 
 const pasteModal = document.getElementById('paste-modal');
 const textareaLeft = document.getElementById('textarea-left');
+const textareaMiddle = document.getElementById('textarea-middle');
 const textareaRight = document.getElementById('textarea-right');
 
 // The dialog shows plain text only: page breaks and header/footer metadata of loaded
-// documents are removed for display. If a side is applied unchanged, the loaded document
-// (with its metadata) is kept; edited or new text is sanitized, so typed text can never be
-// interpreted as metadata.
-const pasteModalShown = { left: '', right: '' };
+// documents are removed for display. If a document is applied unchanged, the loaded version
+// (with its metadata) is kept; edited or new text is sanitized.
+const pasteModalShown = { a: '', b: '', c: '' };
+const PASTE_TEXTAREA = { a: textareaLeft, b: textareaMiddle, c: textareaRight };
 
 function openPasteModal() {
-  pasteModalShown.left = docTextToPlainText(state.leftText);
-  pasteModalShown.right = docTextToPlainText(state.rightText);
-  textareaLeft.value = pasteModalShown.left;
-  textareaRight.value = pasteModalShown.right;
+  if (typeof isTriMode === 'function' && !isTriMode()) syncDocsFromProjection();
+  if (typeof isTriMode === 'function' && !isTriMode()) {
+    const [ls, rs] = pairSlots();
+    state.docs[ls].text = state.leftText;
+    state.docs[rs].text = state.rightText;
+  }
+  ['a', 'b', 'c'].forEach(slot => {
+    pasteModalShown[slot] = docTextToPlainText(state.docs[slot].text);
+    if (PASTE_TEXTAREA[slot]) PASTE_TEXTAREA[slot].value = pasteModalShown[slot];
+  });
   pasteModal.showModal();
 }
 
 document.getElementById('btn-close-modal').addEventListener('click', () => pasteModal.close());
 document.getElementById('btn-cancel-modal').addEventListener('click', () => pasteModal.close());
 document.getElementById('btn-apply-modal').addEventListener('click', () => {
-  const leftChanged = textareaLeft.value !== pasteModalShown.left;
-  const rightChanged = textareaRight.value !== pasteModalShown.right;
-  if (leftChanged) {
-    state.leftText = sanitizeExternalText(textareaLeft.value);
-    state.leftName = '';
-    state.leftFormat = '';
-    state.docSources.left = null;
-  }
-  if (rightChanged) {
-    state.rightText = sanitizeExternalText(textareaRight.value);
-    state.rightName = '';
-    state.rightFormat = '';
-    state.docSources.right = null;
-  }
-  if (leftChanged || rightChanged) resetEditHistory();
-  if (state.leftText.trim() && !state.leftName) {
-    state.leftName = t('manualLeft');
-    state.leftFormat = 'TEXT';
-  }
-  if (state.rightText.trim() && !state.rightName) {
-    state.rightName = t('manualRight');
-    state.rightFormat = 'TEXT';
-  }
+  let changed = false;
+  ['a', 'b', 'c'].forEach(slot => {
+    const area = PASTE_TEXTAREA[slot];
+    if (!area || area.value === pasteModalShown[slot]) return;
+    const doc = state.docs[slot];
+    doc.text = sanitizeExternalText(area.value);
+    doc.name = '';
+    doc.format = '';
+    doc.source = null;
+    changed = true;
+    if (doc.text.trim()) {
+      doc.name = t(slot === 'a' ? 'manualLeft' : slot === 'c' ? 'manualRight' : 'manualMiddle');
+      doc.format = 'TEXT';
+    }
+  });
+  if (changed) resetEditHistory();
   pasteModal.close();
-  runComparison();
+  if (!state.triModeChosen || (state.triMode === 'tri' && !hasAllThreeDocs())) {
+    state.triMode = autoTriMode();
+  }
+  setTriMode(state.triMode, { auto: true });
+  updateLandingSlots();
 });
 
 const helpModal = document.getElementById('help-modal');
@@ -695,12 +828,16 @@ document.getElementById('btn-help-sample').addEventListener('click', () => {
   loadSampleComparison();
 });
 
+const aboutModal = document.getElementById('about-modal');
+document.getElementById('btn-close-about').addEventListener('click', () => aboutModal.close());
+document.getElementById('btn-ok-about').addEventListener('click', () => aboutModal.close());
+
 const privacyModal = document.getElementById('privacy-modal');
 document.getElementById('btn-close-privacy').addEventListener('click', () => privacyModal.close());
 document.getElementById('btn-ok-privacy').addEventListener('click', () => privacyModal.close());
 
 if (!('closedBy' in HTMLDialogElement.prototype)) {
-  [pasteModal, helpModal, privacyModal].forEach(dlg => {
+  [pasteModal, helpModal, aboutModal, privacyModal].forEach(dlg => {
     dlg.addEventListener('click', event => {
       if (event.target !== dlg) return;
       const rect = dlg.getBoundingClientRect();

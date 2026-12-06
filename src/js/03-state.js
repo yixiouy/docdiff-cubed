@@ -37,6 +37,22 @@ const state = {
   rightName: '',
   leftFormat: '',
   rightFormat: '',
+  // Three documents: A (base), B (middle), C (final). In a two-way view the selected pair is
+  // projected onto leftText/rightText so the existing pair pipeline runs unchanged.
+  docs: {
+    a: { text: '', name: '', format: '', source: null },
+    b: { text: '', name: '', format: '', source: null },
+    c: { text: '', name: '', format: '', source: null },
+  },
+  // 'tri' = three columns, 'ab' | 'bc' | 'ac' = two-way comparison of that pair.
+  triMode: 'ab',
+  triModeChosen: false,
+  triRows: [],
+  triItems: [],
+  triFilter: 'all',
+  triLayers: { ab: true, bc: true },
+  triBusy: false,
+  triSeq: 0,
   // The .docx files as loaded ({ name, bytes, importedText }): the Word export keeps their format.
   docSources: { left: null, right: null },
   alignedRows: [],
@@ -60,8 +76,10 @@ const state = {
   singleKeyShortcuts: true,
 };
 
+const LANG_NAMES = { de: 'Deutsch', en: 'English', zh: '中文' };
+
 function t(key) {
-  return I18N[state.lang][key] || I18N.de[key] || key;
+  return I18N[state.lang][key] || I18N.en[key] || I18N.de[key] || key;
 }
 
 const paneLeft = document.getElementById('pane-left');
@@ -134,20 +152,30 @@ function applyTranslationsToStaticDom() {
   document.title = t('metaTitle');
   applyDataI18n();
   const btnLang = document.getElementById('btn-lang');
-  // Named by the language it switches to, in that language.
-  const target = state.lang === 'de' ? 'en' : 'de';
-  btnLang.textContent = t('langTarget');
-  btnLang.setAttribute('lang', target);
-  setTooltip(btnLang, t('langTitle'));
+  // The control is named by the language that is currently shown, not by the next one.
+  const currentName = LANG_NAMES[state.lang] || state.lang;
+  if (btnLang) {
+    btnLang.textContent = currentName;
+    btnLang.setAttribute('lang', state.lang);
+    setTooltip(btnLang, t('langTitle'));
+  }
   const footerLang = document.getElementById('footer-lang-link');
   if (footerLang) {
-    footerLang.textContent = t('langTarget');
-    footerLang.setAttribute('lang', target);
-    footerLang.setAttribute('hreflang', target);
-    footerLang.setAttribute('href', target === 'en' ? 'https://docdiff.app/en/' : 'https://docdiff.app/');
+    footerLang.textContent = currentName;
+    footerLang.setAttribute('lang', state.lang);
+    // The offline file has no hosted sibling page: keep the crawlable static href for
+    // the website, but make the local link inert (the click handler opens the menu).
+    if (typeof location !== 'undefined' && location.protocol === 'file:') footerLang.setAttribute('href', '#lang-menu');
+    setTooltip(footerLang, t('langTitle'));
   }
   const menuLang = document.querySelector('#menu-lang [data-i18n="langMenu"]');
-  if (menuLang) menuLang.setAttribute('lang', target);
+  if (menuLang) {
+    menuLang.setAttribute('lang', state.lang);
+    setTooltip(document.getElementById('menu-lang'), t('langTitle'));
+  }
+  document.querySelectorAll('#lang-menu [data-lang]').forEach(btn => {
+    btn.setAttribute('aria-checked', String(btn.getAttribute('data-lang') === state.lang));
+  });
   setTooltip(document.getElementById('btn-theme'), t('themeTitle'));
   setTooltip(document.getElementById('btn-prev'), t('prevTitle'), t('prevLabel'));
   setTooltip(document.getElementById('btn-next'), t('nextTitle'), t('nextLabel'));
@@ -218,25 +246,46 @@ function compactFilePair(left, right, max) {
 
 // File names in the top bar button, its popover and the pane captions.
 function updateFileLabels() {
+  const filesLeft = document.getElementById('files-left');
+  const filesMiddle = document.getElementById('files-middle');
+  const filesRight = document.getElementById('files-right');
+  const max = window.innerWidth >= 1440 ? 30 : window.innerWidth >= 1200 ? 22 : 12;
+
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    const a = state.docs.a.name || t('noFileLeft');
+    const b = state.docs.b.name || t('noFileMiddle');
+    const c = state.docs.c.name || t('noFileRight');
+    if (filesLeft) { filesLeft.textContent = truncateFileName(a, b, max); filesLeft.title = a; }
+    if (filesMiddle) { filesMiddle.textContent = truncateFileName(b, a, max); filesMiddle.title = b; }
+    if (filesRight) { filesRight.textContent = truncateFileName(c, b, max, true); filesRight.title = c; }
+    const label = document.getElementById('files-label');
+    if (label) label.textContent = formatMsg('triFilesLabel', { a, b, c });
+    updateTriCaptions();
+    if (typeof refreshReorderPanel === 'function') refreshReorderPanel();
+    // Last, so the popover shows slot names and stats, not the projected pair.
+    if (typeof syncDocPopoverSlots === 'function') syncDocPopoverSlots();
+    return;
+  }
+
   const left = state.leftName || t('noFileLeft');
   const right = state.rightName || t('noFileRight');
-  const max = window.innerWidth >= 1440 ? 34 : window.innerWidth >= 1200 ? 26 : 12;
-  const filesLeft = document.getElementById('files-left');
-  const filesRight = document.getElementById('files-right');
   const compact = max <= 12 && state.leftName && state.rightName ? compactFilePair(left, right, 16) : null;
-  filesLeft.textContent = compact ? compact[0] : truncateFileName(left, right, max);
-  filesRight.textContent = compact ? compact[1] : truncateFileName(right, left, max, true);
-  // Pane names for screen readers: "Alte Fassung: Vertrag_v1.docx".
+  if (filesLeft) { filesLeft.textContent = compact ? compact[0] : truncateFileName(left, right, max); filesLeft.title = left; }
+  if (filesMiddle) { filesMiddle.textContent = ''; filesMiddle.title = ''; }
+  if (filesRight) { filesRight.textContent = compact ? compact[1] : truncateFileName(right, left, max, true); filesRight.title = right; }
   document.getElementById('pane-left').setAttribute('aria-label', `${t('colLeft')}: ${left}`);
   document.getElementById('pane-right').setAttribute('aria-label', `${t('colRight')}: ${right}`);
   document.getElementById('pane-unified').setAttribute('aria-label', `${t('paneUnifiedLabel')}: ${left} → ${right}`);
-  document.getElementById('files-label').textContent = formatMsg('filesBtnLabel', { left, right });
-  document.getElementById('fp-name-left').textContent = left;
-  document.getElementById('fp-name-right').textContent = right;
+  const label = document.getElementById('files-label');
+  if (label) label.textContent = formatMsg('filesBtnLabel', { left, right });
   const unified = document.getElementById('filename-unified');
   if (unified) unified.textContent = `${left} → ${right}`;
   updateColumnMeta('left');
   updateColumnMeta('right');
+  updateTriCaptions();
+  if (typeof refreshReorderPanel === 'function') refreshReorderPanel();
+  // Last, so the popover shows slot names and stats, not the projected pair.
+  if (typeof syncDocPopoverSlots === 'function') syncDocPopoverSlots();
 }
 
 function setViewMode(mode, opts = {}) {

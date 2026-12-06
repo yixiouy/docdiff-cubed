@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verifies the comparison Web Worker bundled into site/index.html:
+ * Verifies the comparison Web Worker bundled into DocDiffCubed.html:
  *  - it is built from the current src/js sources (shared code, not a hand-made copy),
  *  - it produces exactly the same results as the main-thread code path (the synchronous
  *    fallback) on the built-in samples (de + en) and on synthetic documents,
@@ -21,9 +21,9 @@ const root = path.resolve(__dirname, '..');
 const jsDir = path.join(root, 'src', 'js');
 const read = p => fs.readFileSync(p, 'utf8');
 
-const siteHtml = read(path.join(root, 'site', 'index.html'));
+const siteHtml = read(path.join(root, 'DocDiffCubed.html'));
 const literal = siteHtml.match(/const DIFF_WORKER_SOURCE = ("(?:[^"\\]|\\.)*");/);
-assert.ok(literal, 'site/index.html must embed the comparison worker source (DIFF_WORKER_SOURCE)');
+assert.ok(literal, 'DocDiffCubed.html must embed the comparison worker source (DIFF_WORKER_SOURCE)');
 const workerSource = JSON.parse(literal[1]);
 assert.ok(!/<\/script/i.test(literal[1]), 'Embedded worker source must not contain a closing script tag');
 

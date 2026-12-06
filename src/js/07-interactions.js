@@ -26,6 +26,7 @@ function rulerLabel(item) {
 }
 
 function drawRuler() {
+  if (typeof isTriMode === 'function' && isTriMode()) return clearRuler();
   if (!document.body.classList.contains('is-comparing')) return clearRuler();
   const pane = activeDocPane();
   const H = rulerTrack.clientHeight;
@@ -175,6 +176,9 @@ function isFullyInView(pane, el) {
 // document-wide queries, and no forced re-measurement of every row.
 // opts.flash (default true): brief outline pulse; opts.keepIfVisible: no scroll when in view.
 function selectAndScrollToRow(rowId, smooth = true, scrollPanes = true, opts = {}) {
+  if (typeof isTriMode === 'function' && isTriMode()) {
+    return selectTriRow(rowId, smooth, scrollPanes, opts);
+  }
   const prevIds = new Set([lastActiveRowId, state.activeRowId]);
   state.activeRowId = rowId;
   lastActiveRowId = rowId;
@@ -690,7 +694,8 @@ function toggleHfGroup(id, collapse) {
     const fromSidebar = container === sidebarList;
     selectAndScrollToRow(target.getAttribute('data-row-id'), true, fromSidebar, { itemId: target.getAttribute('data-item-id') });
     if (fromSidebar) {
-      announceActiveChange();
+      if (typeof isTriMode === 'function' && isTriMode()) announceTriActiveChange();
+      else announceActiveChange();
       if (isTabletOrSmaller()) closeListSheet(false);
     }
   });
@@ -787,13 +792,14 @@ window.addEventListener('resize', () => {
  * so it follows the language without a separate update step. */
 const btnSwapQuick = document.getElementById('btn-swap-quick');
 if (btnSwapQuick) {
-  const syncSwapTooltip = () => btnSwapQuick.setAttribute('data-tooltip', t('swapBtn'));
+  const syncSwapTooltip = () => btnSwapQuick.setAttribute('data-tooltip', t(typeof isTriMode === 'function' && isTriMode() ? 'swapOuter' : 'swapBtn'));
   syncSwapTooltip();
   // Runs on the button itself, before the document-level tooltip handlers read the attribute.
   btnSwapQuick.addEventListener('pointerover', syncSwapTooltip);
   btnSwapQuick.addEventListener('focusin', syncSwapTooltip);
   btnSwapQuick.addEventListener('click', () => {
     hideTooltip();
-    document.getElementById('btn-swap-docs').click();
+    if (typeof isTriMode === 'function' && isTriMode()) toggleReorderPanel();
+    else document.getElementById('btn-swap-docs').click();
   });
 }

@@ -1,8 +1,8 @@
 # Third-party notices
 
-Doc Diff itself is MIT-licensed (see [LICENSE](LICENSE)). To run 100% offline as a single self-contained HTML file with zero external network or CDN requests, `DocDiff.html` (`site/index.html`) embeds the open-source libraries and fonts listed below.
+Doc Diff Cubed is MIT-licensed (see [LICENSE](LICENSE)) and is a fork of Doc Diff by Tobias Schnorpfeil. To run 100% offline as a single self-contained HTML file with zero external network or CDN requests, `DocDiffCubed.html` embeds the open-source libraries and fonts listed below.
 
-| Component | Use in Doc Diff | License |
+| Component | Use in Doc Diff Cubed | License |
 |---|---|---|
 | [Geist & Geist Mono](https://vercel.com/font) (`vendor/fonts/`) | UI and monospace typography | SIL Open Font License 1.1, Copyright (c) Vercel, Inc. (also shipped in `vendor/fonts/OFL.txt`) |
 | [Mozilla PDF.js](https://github.com/mozilla/pdf.js) 3.11.174 (`pdf.min.js`, `pdf.worker.min.js`) | Client-side PDF text extraction | Apache License 2.0, Copyright (c) Mozilla Foundation and Contributors |

@@ -13,15 +13,20 @@
  * wrappers never change behaviour, they only observe it.
  *
  * Format version 2 adds the review status (state.reviews) and stores it in every undo / redo
- * entry; version 1 files (no review status) still open.
+ * entry. Version 3 additionally stores all three versions (A/B/C) and the three-way view
+ * settings; version 1 and 2 files still open as two-version comparisons.
  */
 
-const DOCDIFF_APP_VERSION = '1.7.0';
+const DOCDIFF_APP_VERSION = '3.0.0';
 const SESSION_FORMAT_ID = 'docdiff-session';
-const SESSION_FORMAT_VERSION = 2;
+const SESSION_FORMAT_VERSION = 3;
 const SESSION_FILE_EXT = '.docdiff';
 const SESSION_MAX_FILE_BYTES = 50 * 1024 * 1024;
 const SESSION_MAX_NAME_CHARS = 1024;
+
+// The About dialog shows the version from a single source of truth.
+const aboutVersionEl = document.getElementById('about-version');
+if (aboutVersionEl) aboutVersionEl.textContent = tf('aboutVersion', { v: DOCDIFF_APP_VERSION });
 const SESSION_MAX_FORMAT_CHARS = 32;
 const SESSION_MAX_HISTORY_ENTRIES = 100;
 const SESSION_MAX_REVIEWS = 100000;
@@ -32,12 +37,27 @@ const SESSION_VIEW_MODES_V1 = ['pages', 'split', 'inline'];
 const SESSION_VIEW_MODES = ['split', 'inline'];
 const REVIEW_TYPES = ['modified', 'inserted', 'deleted'];
 
+/** Everything that a three-way session has to restore, as a comparable string. */
+function serializeThreeWayState() {
+  const docs = ['a', 'b', 'c'].map(k => {
+    const d = state.docs[k];
+    return [d.name, d.format, d.text];
+  });
+  return JSON.stringify({
+    docs,
+    mode: state.triMode,
+    chosen: state.triModeChosen,
+    layers: [state.triLayers.ab, state.triLayers.bc],
+  });
+}
+
 const sessionTracker = {
   // Right-hand text as it was last loaded (before any inline edits).
   originalRightText: state.rightText,
   // Right-hand text and review status at the last "clean point" (load or session save).
   cleanRightText: state.rightText,
   cleanReviews: serializeReviews(),
+  cleanThreeWay: serializeThreeWayState(),
   // Right-hand text seen by the previous runComparison call.
   lastSeenRightText: state.rightText,
   // Set by the edit entry points right before they trigger runComparison.
@@ -61,6 +81,7 @@ function isSessionDirty() {
   return (
     state.rightText !== sessionTracker.cleanRightText ||
     serializeReviews() !== sessionTracker.cleanReviews ||
+    serializeThreeWayState() !== sessionTracker.cleanThreeWay ||
     hasOpenInlineEditorChanges()
   );
 }
@@ -68,6 +89,7 @@ function isSessionDirty() {
 function markSessionClean() {
   sessionTracker.cleanRightText = state.rightText;
   sessionTracker.cleanReviews = serializeReviews();
+  sessionTracker.cleanThreeWay = serializeThreeWayState();
 }
 
 /* ── Hooks into existing entry points ───────────────────────────────────── */
@@ -264,9 +286,12 @@ function showSessionError(messageKey) {
 /* ── Guards in front of in-app actions that discard work ───────────────── */
 const SESSION_GUARDED_CLICKS = [
   { selector: '#btn-clear' },
+  { selector: '#btn-files-new' },
   { selector: '#btn-clear-right' },
   { selector: '#btn-clear-left' },
+  { selector: '#btn-clear-middle' },
   { selector: '#lp-clear-right' },
+  { selector: '#lp-clear-middle' },
   { selector: '#btn-swap-docs' },
   { selector: '.btn-load-sample' },
   { selector: '#btn-help-sample' },
@@ -387,9 +412,22 @@ function sessionSourceOf(side) {
   return { kind: 'docx', data: bytesToBase64(src.bytes), importedText: src.importedText };
 }
 
+/** Optional original .docx of one slot; parallel to sessionSourceOf() for the pair view. */
+function sessionSourceOfSlot(doc) {
+  if (!doc || !doc.source || doc.format !== 'DOCX' || doc.source.name !== doc.name) return undefined;
+  return { kind: 'docx', data: bytesToBase64(doc.source.bytes), importedText: doc.source.importedText };
+}
+
 function buildSessionPayload() {
   const redo = takeRecentHistory(state.redoStack, SESSION_HISTORY_CHAR_BUDGET);
   const undo = takeRecentHistory(state.undoStack, SESSION_HISTORY_CHAR_BUDGET - redo.used);
+  // In the three-way view state.left/right are not maintained; take the projected pair
+  // from the docs so a version 2 reader still sees a sensible two-version file.
+  const [ls, rs] = pairSlots();
+  const leftDoc = state.docs[ls];
+  const rightDoc = state.docs[rs];
+  const pairRightText = isTriMode() ? rightDoc.text : state.rightText;
+  const tri = isTriMode();
   return {
     format: SESSION_FORMAT_ID,
     version: SESSION_FORMAT_VERSION,
@@ -398,17 +436,35 @@ function buildSessionPayload() {
     savedAt: new Date().toISOString(),
     documents: {
       left: {
-        name: state.leftName,
-        format: state.leftFormat,
-        text: state.leftText,
-        source: sessionSourceOf('left'),
+        name: tri ? leftDoc.name : state.leftName,
+        format: tri ? leftDoc.format : state.leftFormat,
+        text: tri ? leftDoc.text : state.leftText,
+        source: tri ? sessionSourceOfSlot(leftDoc) : sessionSourceOf('left'),
       },
       right: {
-        name: state.rightName,
-        format: state.rightFormat,
-        originalText: sessionTracker.originalRightText,
-        text: state.rightText,
-        source: sessionSourceOf('right'),
+        name: tri ? rightDoc.name : state.rightName,
+        format: tri ? rightDoc.format : state.rightFormat,
+        originalText: tri ? rightDoc.text : sessionTracker.originalRightText,
+        text: pairRightText,
+        source: tri ? sessionSourceOfSlot(rightDoc) : sessionSourceOf('right'),
+      },
+      a: {
+        name: state.docs.a.name,
+        format: state.docs.a.format,
+        text: state.docs.a.text,
+        source: sessionSourceOfSlot(state.docs.a),
+      },
+      b: {
+        name: state.docs.b.name,
+        format: state.docs.b.format,
+        text: state.docs.b.text,
+        source: sessionSourceOfSlot(state.docs.b),
+      },
+      c: {
+        name: state.docs.c.name,
+        format: state.docs.c.format,
+        text: state.docs.c.text,
+        source: sessionSourceOfSlot(state.docs.c),
       },
     },
     view: {
@@ -416,6 +472,11 @@ function buildSessionPayload() {
       pageBreaks: state.pageBreaks === null ? null : Boolean(state.pageBreaks),
       onlyChanges: !!state.onlyChanges,
       ignoreHeadersFooters: !!state.ignoreHeadersFooters,
+      threeWay: {
+        mode: state.triMode,
+        chosen: !!state.triModeChosen,
+        layers: { ab: !!state.triLayers.ab, bc: !!state.triLayers.bc },
+      },
     },
     reviews: serializeReviewEntries(state.reviews),
     history: {
@@ -438,7 +499,8 @@ function downloadSessionFile(json, filename) {
 }
 
 function saveSession() {
-  if (!state.leftText.trim() && !state.rightText.trim()) {
+  const anyLoaded = state.docs && ['a', 'b', 'c'].some(k => state.docs[k] && state.docs[k].text.trim());
+  if (!state.leftText.trim() && !state.rightText.trim() && !anyLoaded) {
     showSessionDialog({
       title: t('sessionNothingTitle'),
       body: t('sessionNothingBody'),
@@ -565,12 +627,27 @@ function validateSessionData(raw) {
     throw new SessionFileError('sessionErrorVersion');
   }
   const v1 = raw.version === 1;
+  const v3 = raw.version >= 3;
   expectString(raw.appVersion, 64);
   expectString(raw.savedAt, 64);
 
   const docs = raw.documents;
   if (!isPlainObject(docs) || !isPlainObject(docs.left) || !isPlainObject(docs.right)) {
     throw new SessionFileError('sessionErrorInvalid');
+  }
+  // Version 3 stores the three slots; their names are the source of truth for A/B/C.
+  let triDocs = null;
+  if (v3) {
+    if (!['a', 'b', 'c'].every(k => isPlainObject(docs[k]))) throw new SessionFileError('sessionErrorInvalid');
+    triDocs = {};
+    for (const k of ['a', 'b', 'c']) {
+      triDocs[k] = {
+        name: expectString(docs[k].name, SESSION_MAX_NAME_CHARS),
+        format: expectFormatTag(docs[k].format),
+        text: expectString(docs[k].text, SESSION_MAX_FILE_BYTES),
+        source: expectSource(docs[k].source, docs[k].name),
+      };
+    }
   }
   const view = raw.view;
   if (!isPlainObject(view) || !(v1 ? SESSION_VIEW_MODES_V1 : SESSION_VIEW_MODES).includes(view.mode)) {
@@ -580,6 +657,23 @@ function validateSessionData(raw) {
   let pageBreaks = null;
   if (v1) pageBreaks = view.mode === 'pages' ? true : view.mode === 'split' ? false : null;
   else if (view.pageBreaks !== null && view.pageBreaks !== undefined) pageBreaks = expectBoolean(view.pageBreaks);
+  let threeWay = { mode: 'tri', chosen: false, layers: { ab: true, bc: true } };
+  if (v3) {
+    const tw = view.threeWay;
+    if (!isPlainObject(tw) || !['tri', 'ab', 'bc', 'ac'].includes(tw.mode)) {
+      throw new SessionFileError('sessionErrorInvalid');
+    }
+    if (tw.chosen !== undefined && typeof tw.chosen !== 'boolean') throw new SessionFileError('sessionErrorInvalid');
+    const layers = tw.layers;
+    if (layers !== undefined && (!isPlainObject(layers) || typeof layers.ab !== 'boolean' || typeof layers.bc !== 'boolean')) {
+      throw new SessionFileError('sessionErrorInvalid');
+    }
+    threeWay = {
+      mode: tw.mode,
+      chosen: tw.chosen === undefined ? false : tw.chosen,
+      layers: layers || { ab: true, bc: true },
+    };
+  }
 
   let history = { undo: [], redo: [] };
   if (raw.history !== undefined) {
@@ -614,8 +708,10 @@ function validateSessionData(raw) {
     },
     reviews: v1 || raw.reviews === undefined ? {} : expectReviewEntries(raw.reviews),
     history,
+    tri: v3 ? { docs: triDocs, ...threeWay } : null,
   };
-  if (!result.left.text.trim() && !result.right.text.trim()) {
+  const anyTriText = v3 && ['a', 'b', 'c'].some(k => result.tri.docs[k].text.trim());
+  if (!result.left.text.trim() && !result.right.text.trim() && !anyTriText) {
     throw new SessionFileError('sessionErrorInvalid');
   }
   return result;
@@ -645,6 +741,39 @@ async function applySessionData(session) {
   // cannot fire later against the restored rows.
   const openEditor = document.querySelector('.clause-inline-editor');
   if (openEditor) openEditor.blur();
+
+  if (session.tri) {
+    // Version 3: the three slots are the source of truth; left/right are just the
+    // currently selected pair and are re-projected from them.
+    ['a', 'b', 'c'].forEach(k => {
+      const src = session.tri.docs[k];
+      const doc = state.docs[k];
+      doc.name = src.name;
+      doc.format = src.format;
+      doc.text = src.text;
+      doc.source = src.source || null;
+    });
+    state.triMode = session.tri.mode;
+    state.triModeChosen = session.tri.chosen;
+    state.triLayers = { ...session.tri.layers };
+    projectDocsToPair();
+  } else {
+    // Older files hold two versions. Put them into A/B so a third can be added later.
+    const slots = ['a', 'b'];
+    [session.left, session.right].forEach((src, i) => {
+      const doc = state.docs[slots[i]];
+      doc.name = src.name;
+      doc.format = src.format;
+      doc.text = src.text;
+      doc.source = src.source || null;
+    });
+    state.docs.c.name = '';
+    state.docs.c.format = '';
+    state.docs.c.text = '';
+    state.docs.c.source = null;
+    state.triMode = 'ab';
+    state.triModeChosen = false;
+  }
 
   state.leftName = session.left.name;
   state.leftFormat = session.left.format;
@@ -679,7 +808,12 @@ async function applySessionData(session) {
 
   sessionTracker.restoring = true;
   try {
-    await Promise.resolve(runComparison());
+    if (session.tri) {
+      if (typeof setTriMode === 'function') await setTriMode(state.triMode, { auto: true });
+      else await Promise.resolve(runTriComparison());
+    } else {
+      await Promise.resolve(runComparison());
+    }
   } finally {
     sessionTracker.restoring = false;
   }

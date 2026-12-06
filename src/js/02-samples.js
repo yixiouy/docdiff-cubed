@@ -273,11 +273,31 @@ Between Apex Construction Partners Ltd., 114 Fleet Street, London (hereinafter r
   },
 };
 
+// Third draft for the three-way view: v2 with a handful of later edits, one revert, and one
+// new clause. Built from v2 so the three versions stay coherent.
+SAMPLES.de.v3 = SAMPLES.de.v2
+  .replace(/18\.04\.2026/g, '02.05.2026')
+  .replace('168.500,00 €', '189.900,00 €')
+  .replace('14,5 %', '16,0 %')
+  .replace('in Textform einzureichen', 'schriftlich einzureichen')
+  .replace('15.11.2026', '31.12.2026')
+  .replace(/\.\n?$/, '') +
+  `\n=== [SEITE 4] ===\n[[HF]] Rahmenvertrag IT- & Planungsleistungen · Fassung v3.0 (Stand: 02.05.2026) · Seite 4 von 4\n\n§ 8 Datenschutz und Prüfungsrechte\n\n(1) Der Auftraggeber ist berechtigt, die Leistungserbringung nach vorheriger Ankündigung durch einen Wirtschaftsprüfer prüfen zu lassen.\n\n[[HF]] Vertraulich · BauTech GmbH / Alpha Systems AG · Seite 4 von 4\n`;
+
+SAMPLES.en.v3 = SAMPLES.en.v2
+  .replace(/April 18, 2026/g, 'May 2, 2026')
+  .replace('EUR 168,500.00', 'EUR 189,900.00')
+  .replace('12.0%', '14.5%')
+  .replace('in text form', 'in writing')
+  .replace(/no later than [A-Z][a-z]+ \d+, 2026/, 'no later than December 31, 2026')
+  .replace(/\.\n?$/, '') +
+  `\n=== [SEITE 4] ===\n[[HF]] Master Software & Engineering Agreement · Final v3.0 (May 2, 2026) · Page 4 of 4\n\n8. Data Protection and Audit Rights\n\n(1) The Client may have the Contractor's performance audited by an independent accountant after prior notice.\n\n[[HF]] Confidential · Apex Construction Ltd. / Alpha Systems Inc. · Page 4 of 4\n`;
+
 // The samples above are written in a readable notation ("=== [SEITE n] ===" page breaks,
 // "[[HF]]" header/footer lines). Convert it to the internal document encoding
 // (see DOC_PAGE_MARK / DOC_META_MARK in 04-core.js); user input never gets this treatment.
 for (const lang of Object.keys(SAMPLES)) {
-  for (const version of ['v1', 'v2']) {
+  for (const version of ['v1', 'v2', 'v3']) {
     SAMPLES[lang][version] = SAMPLES[lang][version]
       .replace(/^=== \[SEITE (\d+)\] ===$/gm, '\u001E$1')
       .replace(/^\[\[HF\]\] /gm, '\u001Fhf\u001F');
@@ -286,10 +306,52 @@ for (const lang of Object.keys(SAMPLES)) {
 
 // A page built for one language (/en/) says so with data-page-lang; otherwise follow the browser.
 const pageLang = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-page-lang') : null;
+const browserLang = typeof navigator !== 'undefined' && navigator.language
+  ? navigator.language.toLowerCase()
+  : '';
 const initialLang = pageLang === 'en' || pageLang === 'de'
   ? pageLang
-  : typeof navigator !== 'undefined' &&
-  navigator.language &&
-  navigator.language.toLowerCase().startsWith('de')
-    ? 'de'
-    : 'en';
+  : browserLang.startsWith('zh')
+  ? 'zh'
+  : browserLang.startsWith('de')
+  ? 'de'
+  : 'en';
+
+// Chinese sample contract for the zh UI. Uses the same intake markers as the de/en samples.
+const PAGE = '\u001E';
+const HF = '\u001F';
+const head = (n, total, version, date) =>
+  `${PAGE}${n}\n${HF}hf${HF}软件开发服务协议 · ${version}（${date}）· 第 ${n} 页 / 共 ${total} 页\n\n`;
+
+const base = (version, date, term, amount, signDate) =>
+  `${head(1, 2, version, date)}软件开发服务协议\n\n` +
+  `甲方：远东建设集团有限公司（以下简称“甲方”）\n` +
+  `乙方：甲辰软件系统有限公司（以下简称“乙方”）\n\n` +
+  `1. 服务范围\n\n` +
+  `(1) 乙方应按照附件 A 所述工作说明书，交付、配置并记录交钥匙式云成本估算平台，工作说明书日期为${signDate}。\n\n` +
+  `(2) 甲方后续提出的变更请求应以书面形式提交。\n\n` +
+  `1.1 核心模块与交付物\n\n` +
+  `• 模块 A：工程量清单与结构化导入（GAEB DA XML 3.3）\n` +
+  `• 模块 B：基础成本计算、单位成本分解与间接费\n` +
+  `• 模块 C：标准报表与 PDF 投标文件对比\n\n` +
+  `2. 费用与支付\n\n` +
+  `(1) 合同总价为${amount}，增值税另计。\n\n` +
+  `(2) 付款期限为${term}。\n\n` +
+  `${head(2, 2, version, date)}3. 保密\n\n` +
+  `(1) 双方应对在履约过程中获知的对方商业秘密承担保密义务，未经书面同意不得向第三方披露。\n\n` +
+  `4. 违约责任\n\n` +
+  `(1) 乙方逾期交付的，每逾期一日按合同总价的千分之一支付违约金，累计不超过合同总价的百分之十。\n\n` +
+  `(2) 因甲方原因导致工期延误的，交付期限相应顺延。`;
+
+SAMPLES.zh = {
+  v1: base('初稿 v1.0', '2026年3月12日', '30日', '168500元', '2026年3月12日'),
+  // v2: new training clause, draft date and amount change, payment term extended.
+  v2: base('中间稿 v2.0', '2026年4月18日', '45日', '168500元', '2026年4月18日')
+    .replace('交付、配置并记录', '交付、配置、培训用户并记录')
+    .replace('工作说明书日期为', '更新后的工作说明书日期为'),
+  // v3: final date and amount, payment term returns to 30 days (a revert), audit clause added.
+  v3: base('终稿 v3.0', '2026年5月2日', '30日', '189900元', '2026年5月2日')
+    .replace('交付、配置并记录', '交付、配置、培训用户并记录')
+    .replace('工作说明书日期为', '更新后的工作说明书日期为')
+    .replace('未经书面同意不得向第三方披露。', '未经书面同意不得向第三方披露；甲方有权在提前通知后委托第三方审计。'),
+};

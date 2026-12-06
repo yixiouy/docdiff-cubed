@@ -744,6 +744,63 @@ test('a rewritten text keeps the heading markers of the source (no heading turns
   assert.equal(core.parseIntoBlocks(lines.join("\n\n")).map(b => b.kind).join(), blocks.map(b => b.kind).join());
 });
 
+
+/* ── Chinese / CJK text ─────────────────────────────────────────────────── */
+
+test('CJK similarity uses bigrams instead of one whitespace token', () => {
+  const { words } = core.tokenizeWords('合同期限为三十日');
+  assert.ok(words.includes('合同'), 'first bigram');
+  assert.ok(words.includes('同期'), 'overlapping bigram');
+  assert.ok(words.length >= 6, 'a Chinese clause yields several tokens');
+  const latin = core.tokenizeWords('Services.').words; assert.equal(latin.length, 1); assert.equal(latin[0], 'services');
+});
+
+test('CJK diff tokens reproduce the original text and keep numbers/dates grouped', () => {
+  const text = '付款日期为2026年12月6日，金额168500元。';
+  const tokens = core.tokenizeForWordDiff(text);
+  assert.equal(tokens.join(''), text);
+  assert.ok(tokens.includes('2026年'), 'year stays one token');
+  assert.ok(tokens.includes('12月'), 'month stays one token');
+  assert.ok(tokens.includes('168500元'), 'amount stays one token');
+});
+
+test('CJK word diff changes only the edited characters and preserves both texts', () => {
+  const oldText = '合同期限为三十日，承租人应当按时付款。';
+  const newText = '合同期限为六十日，承租人应当按时付款。';
+  const parts = core.computeCleanWordDiff(oldText, newText);
+  assert.equal(parts.filter(p => !p.added).map(p => p.value).join(''), oldText);
+  assert.equal(parts.filter(p => !p.removed).map(p => p.value).join(''), newText);
+  const removed = parts.filter(p => p.removed).map(p => p.value).join('');
+  const added = parts.filter(p => p.added).map(p => p.value).join('');
+  assert.ok(removed.length > 0 && removed.length <= 2, `only the changed character is removed: ${removed}`);
+  assert.ok(added.length > 0 && added.length <= 2, `only the changed character is added: ${added}`);
+});
+
+test('CJK date edit does not replace the whole paragraph', () => {
+  const oldText = '付款日期为2026年12月6日。';
+  const newText = '付款日期为2026年12月31日。';
+  const parts = core.computeCleanWordDiff(oldText, newText);
+  assert.equal(parts.filter(p => !p.added).map(p => p.value).join(''), oldText);
+  assert.equal(parts.filter(p => !p.removed).map(p => p.value).join(''), newText);
+  assert.ok(parts.some(p => p.removed && p.value.includes('日')), 'day token is removed');
+  assert.ok(parts.some(p => p.added && p.value.includes('日')), 'day token is added');
+});
+
+test('Chinese paragraphs align as one modified row, not a full replacement', () => {
+  const request = {
+    leftText: '第一条 合同期限为三十日。\n\n第二条 承租人应当按时付款。',
+    rightText: '第一条 合同期限为六十日。\n\n第二条 承租人应当按时付款。',
+    ignoreHeadersFooters: false,
+  };
+  const { alignedRows } = core.computeComparison(request);
+  assert.equal(alignedRows.length, 2);
+  const changed = alignedRows.filter(r => r.type !== 'equal');
+  assert.equal(changed.length, 1);
+  assert.equal(changed[0].type, 'modified');
+  const unchanged = alignedRows.filter(r => r.type === 'equal');
+  assert.equal(unchanged.length, 1, 'the second paragraph stays unchanged');
+});
+
 for (const f of failures) console.error(f);
 if (failures.length) {
   console.error(`\n${failures.length} core test(s) failed, ${passed} passed.`);

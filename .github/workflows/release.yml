@@ -1,7 +1,7 @@
 name: Release
 
-# Pushing a tag like v1.5.0 builds the bundle, verifies it, and publishes a
-# GitHub release with DocDiff.html attached. Release notes are read from
+# Pushing a tag like v3.0.0 builds the bundle, verifies it, and publishes a
+# GitHub release with DocDiffCubed.html attached. Release notes are read from
 # docs/releases/<tag>.md (title on the first line as "# <title>").
 on:
   push:
@@ -26,8 +26,8 @@ jobs:
         run: |
           python3 scripts/build.py
           node scripts/check.mjs
-          git diff --exit-code site DocDiff.html
-          test -z "$(git status --porcelain -- site DocDiff.html)" || { git status --short -- site DocDiff.html; echo "Commit the rebuilt files"; exit 1; }
+          git diff --exit-code DocDiffCubed.html
+          test -z "$(git status --porcelain -- DocDiffCubed.html)" || { git status --short -- DocDiffCubed.html; echo "Commit the rebuilt file"; exit 1; }
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,4 +37,8 @@ jobs:
           test -f "$notes" || { echo "Missing $notes"; exit 1; }
           title="$(head -n 1 "$notes" | sed 's/^# *//')"
           tail -n +2 "$notes" > /tmp/notes.md
-          gh release create "$TAG" DocDiff.html --title "$title" --notes-file /tmp/notes.md --verify-tag
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — skipping."
+            exit 0
+          fi
+          gh release create "$TAG" DocDiffCubed.html --title "$title" --notes-file /tmp/notes.md --verify-tag

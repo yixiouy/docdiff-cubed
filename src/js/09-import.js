@@ -673,62 +673,104 @@ async function readDocumentFile(file) {
 // Reading a file is asynchronous (a large PDF takes seconds). A read that finishes after the
 // user chose another file for the same side, or replaced that side otherwise (paste, sample,
 // clear), is discarded so the comparison always shows the latest choice.
-const uploadSeq = { left: 0, right: 0 };
+const uploadSeq = { a: 0, b: 0, c: 0 };
+const SLOT_INPUT = { a: 'file-input-left', b: 'file-input-middle', c: 'file-input-right' };
 
-// Called when the user clears a side (or everything): a file still being read for that side
-// must not appear afterwards, even if the side was already empty.
-function cancelPendingUploads(side) {
-  for (const s of side ? [side] : ['left', 'right']) uploadSeq[s]++;
+function normalizeSlot(side) {
+  if (side === 'left') return 'a';
+  if (side === 'right') return 'c';
+  if (side === 'middle') return 'b';
+  return side;
+}
+
+// Called when the user clears a slot: a file still being read for it must not appear afterwards.
+function cancelPendingUploads(slot) {
+  if (slot) uploadSeq[normalizeSlot(slot)]++;
+  else for (const s of ['a', 'b', 'c']) uploadSeq[s]++;
+}
+
+function docSlotInfo(slot) {
+  const text = state.docs[slot].text;
+  if (!text) return { blocks: 0, pages: 0 };
+  const blocks = parseIntoBlocks(text);
+  return { blocks: blocks.length, pages: Math.max(1, ...blocks.map(b => b.pageNum || 1)) };
+}
+
+function readingLabelFor(slot, text) {
+  const slotName = slot === 'a' ? 'left' : slot === 'b' ? 'middle' : 'right';
+  const hint = document.getElementById(`lp-${slotName}-hint`);
+  if (hint) hint.textContent = text;
+  const tri = document.getElementById(`tri-file-${slot}`);
+  if (tri) tri.textContent = text;
 }
 
 // opts.keepNotice: do not clear an earlier notice on success (multi-file drops).
 async function handleFileUpload(file, side, opts = {}) {
   if (!file) return false;
-  const seq = ++uploadSeq[side];
-  const sideDoc = () => (side === 'left' ? [state.leftName, state.leftFormat] : [state.rightName, state.rightFormat]).join('|');
-  const docBefore = sideDoc();
-  const isStale = () => seq !== uploadSeq[side] || sideDoc() !== docBefore;
-  const fnLabel = document.getElementById(side === 'left' ? 'filename-left' : 'filename-right');
-  const restoreLabel = () => {
-    fnLabel.textContent =
-      (side === 'left' ? state.leftName : state.rightName) || t(side === 'left' ? 'noFileLeft' : 'noFileRight');
-  };
-  fnLabel.textContent = `${t('readingFile')} ${file.name}…`;
+  const slot = normalizeSlot(side);
+  if (!state.docs[slot]) return false;
+  const seq = ++uploadSeq[slot];
+  const doc = state.docs[slot];
+  const before = `${doc.name}|${doc.format}|${doc.text.length}`;
+  const isStale = () => seq !== uploadSeq[slot] || `${doc.name}|${doc.format}|${doc.text.length}` !== before;
+  readingLabelFor(slot, `${t('readingFile')} ${file.name}…`);
 
   try {
     const { text, format, warnings, sourceBytes } = await readDocumentFile(file);
-    if (isStale()) {
-      if (seq === uploadSeq[side]) restoreLabel();
-      return false;
-    }
-
-    if (side === 'left') {
-      state.leftName = file.name;
-      state.leftFormat = format;
-      state.leftText = text;
-    } else {
-      state.rightName = file.name;
-      state.rightFormat = format;
-      state.rightText = text;
-    }
-    state.docSources[side] = sourceBytes ? { name: file.name, bytes: sourceBytes, importedText: text } : null;
-    resetEditHistory();
+    if (isStale()) return false;
+    doc.text = text;
+    doc.name = file.name;
+    doc.format = format;
+    doc.source = sourceBytes ? { name: file.name, bytes: sourceBytes, importedText: text } : null;
     if (warnings && warnings.length) {
       showImportNotice(`${file.name}: ${warnings.join(' ')}`, 'warning');
     } else if (!opts.keepNotice) {
       clearImportNotice();
     }
-    runComparison();
+    if (opts.stage) {
+      updateFileLabels();
+      updateLandingSlots();
+      updateLandingCompareButton();
+      return true;
+    }
+    if (!state.triModeChosen || (state.triMode === 'tri' && !hasAllThreeDocs())) {
+      state.triMode = autoTriMode();
+    }
+    setTriMode(state.triMode, { auto: true });
+    updateLandingSlots();
     return true;
   } catch (err) {
-    if (seq !== uploadSeq[side]) return false; // a newer file for this side is being read
-    restoreLabel();
+    if (seq !== uploadSeq[slot]) return false;
     showImportNotice(`${t('readError')} „${file.name}“: ${describeImportError(err)}`, 'error');
     return false;
   } finally {
-    const input = document.getElementById(side === 'left' ? 'file-input-left' : 'file-input-right');
+    const input = document.getElementById(SLOT_INPUT[slot]);
     if (input) input.value = '';
   }
+}
+
+const SLOT_NAMES = { a: 'left', b: 'middle', c: 'right' };
+const SLOT_TITLES = { a: 'slotLeftTitle', b: 'slotMiddleTitle', c: 'slotRightTitle' };
+
+function markDropTarget(el, count) {
+  document.querySelectorAll('.drop-slot.drag-over').forEach(other => {
+    if (other !== el) other.classList.remove('drag-over');
+  });
+  if (!el) return;
+  el.classList.add('drag-over');
+  const slot = el.getAttribute('data-slot');
+  el.dataset.dropLabel = count > 1 ? t('triDropMany') : `${(slot || '').toUpperCase()} · ${t(SLOT_TITLES[slot] || 'slotChoose')}`;
+}
+
+function suggestDropTarget(count) {
+  if (document.body.classList.contains('is-comparing')) return;
+  const empty = ['a', 'b', 'c'].find(slot => !state.docs[slot].text);
+  if (!empty) return;
+  markDropTarget(document.getElementById(`lp-slot-${SLOT_NAMES[empty]}`), count);
+}
+
+function clearDropTargets() {
+  document.querySelectorAll('.drop-slot.drag-over').forEach(el => el.classList.remove('drag-over'));
 }
 
 let dragCounter = 0;
@@ -736,82 +778,263 @@ window.addEventListener('dragenter', e => {
   if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
     dragCounter++;
     document.body.classList.add('is-dragging-file');
+    suggestDropTarget(e.dataTransfer.items ? e.dataTransfer.items.length : 1);
   }
 });
 window.addEventListener('dragleave', () => {
   dragCounter = Math.max(0, dragCounter - 1);
-  if (dragCounter === 0) document.body.classList.remove('is-dragging-file');
+  if (dragCounter === 0) {
+    document.body.classList.remove('is-dragging-file');
+    clearDropTargets();
+  }
 });
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => {
   e.preventDefault();
   dragCounter = 0;
   document.body.classList.remove('is-dragging-file');
+  clearDropTargets();
 });
 
-async function handleDropFiles(files, targetSide) {
+async function handleDropFiles(files, targetSide, opts) {
+  opts = opts || {};
   if (!files || !files.length) return;
-  // FileList is live: the first upload clears its input, including the second file.
   files = Array.from(files);
+  const stage = opts.stage !== undefined ? opts.stage : !document.body.classList.contains('is-comparing');
   if (files.length >= 2) {
     clearImportNotice();
-    await handleFileUpload(files[0], 'left', { keepNotice: true });
-    await handleFileUpload(files[1], 'right', { keepNotice: true });
-  } else {
-    await handleFileUpload(files[0], targetSide);
+    const slots = ['a', 'b', 'c'];
+    const empty = slots.filter(slot => !state.docs[slot].text);
+    const targets = empty.length ? empty : slots;
+    for (let i = 0; i < files.length && i < targets.length; i++) {
+      await handleFileUpload(files[i], targets[i], { keepNotice: true, stage });
+    }
+    if (files.length > targets.length) {
+      showImportNotice(t('triTooManyFiles'), 'warning');
+    }
+    if (stage) {
+      updateLandingSlots();
+      updateLandingCompareButton();
+      if (files.length >= 3 && loadedDocCount() === 3) startLandingComparison();
+    }
+    return;
+  }
+  await handleFileUpload(files[0], normalizeSlot(targetSide), { ...opts, stage });
+}
+
+function updateLandingCompareButton() {
+  const wrap = document.getElementById('landing-compare');
+  const btn = document.getElementById('btn-lp-compare');
+  const hint = document.getElementById('lp-compare-hint');
+  if (!wrap || !btn) return;
+  const n = loadedDocCount();
+  const visible = n >= 2 && !document.body.classList.contains('is-comparing');
+  wrap.hidden = !visible;
+  if (!visible) return;
+  btn.textContent = formatMsg('triCompareNow', { n });
+  if (hint) hint.textContent = n < 3 ? formatMsg('triStagedHint', { n }) : '';
+}
+
+function startLandingComparison() {
+  const n = loadedDocCount();
+  if (n < 2) return;
+  state.triModeChosen = false;
+  state.triMode = autoTriMode();
+  setTriMode(state.triMode, { auto: true });
+}
+
+/**
+ * The documents popover shows the three slots (A, B, C) with the file that sits in each of
+ * them — not the two documents the current view happens to compare. Closing a version
+ * therefore visibly empties its own card; the cards of the versions in view carry a tag.
+ */
+const slotInfoCache = new Map();
+function cachedDocSlotInfo(slot) {
+  const doc = state.docs[slot];
+  const key = `${doc.name}|${doc.text.length}`;
+  const hit = slotInfoCache.get(slot);
+  if (hit && hit.key === key) return hit.info;
+  const info = docSlotInfo(slot);
+  slotInfoCache.set(slot, { key, info });
+  return info;
+}
+
+function syncDocPopoverSlots() {
+  const cards = { left: 'a', middle: 'b', right: 'c' };
+  const inView = document.body.classList.contains('mode-tri')
+    ? ['a', 'b', 'c']
+    : typeof pairSlots === 'function'
+    ? pairSlots()
+    : [];
+  for (const [name, slot] of Object.entries(cards)) {
+    const doc = state.docs[slot];
+    const loaded = Boolean(doc && doc.text);
+    const nameEl = document.getElementById(`fp-name-${name}`);
+    if (nameEl) {
+      nameEl.textContent = loaded
+        ? doc.name
+        : t(slot === 'a' ? 'noFileLeft' : slot === 'b' ? 'noFileMiddle' : 'noFileRight');
+      nameEl.classList.toggle('is-empty', !loaded);
+    }
+    const card = nameEl && nameEl.closest('.fp-doc');
+    if (card) {
+      const on = inView.includes(slot) && loaded;
+      card.classList.toggle('is-inview', on);
+      const tag = card.querySelector('.fp-view-tag');
+      if (tag) tag.hidden = !on;
+    }
+    const metaEl = document.getElementById(`meta-${name}`);
+    if (metaEl) {
+      if (!loaded) {
+        metaEl.textContent = '';
+      } else {
+        const info = cachedDocSlotInfo(slot);
+        const fmt = doc.format === 'DEMO' ? t('demoLabel') : doc.format;
+        const parts = [];
+        if (fmt) parts.push(fmt);
+        if (info.pages > 0) parts.push(info.pages === 1 ? t('metaPagesOne') : formatMsg('metaPages', { n: info.pages }));
+        parts.push(info.blocks === 1 ? t('metaParasOne') : formatMsg('metaParas', { n: info.blocks }));
+        metaEl.textContent = parts.join(' · ');
+      }
+    }
+    const close = document.getElementById(`btn-clear-${name}`);
+    if (close) close.hidden = !loaded;
+    setFpUploadLabel(name, loaded);
   }
 }
 
+/** "Replace…" for a loaded slot, "Choose file…" for an empty one. */
+function setFpUploadLabel(name, loaded) {
+  const btn = document.getElementById(`btn-upload-${name}`);
+  const span = btn && btn.querySelector('span[data-i18n]');
+  if (!span) return;
+  const key = loaded ? 'replaceShort' : 'chooseShort';
+  if (span.getAttribute('data-i18n') === key) return;
+  span.setAttribute('data-i18n', key);
+  span.textContent = t(key);
+}
+
+/**
+ * Closes one version: the file itself is untouched, its slot is simply empty again.
+ * Replace (the button next to it) swaps the file without closing the version.
+ */
+function clearDocSlot(slot) {
+  slot = normalizeSlot(slot);
+  const doc = state.docs[slot];
+  if (!doc || !doc.text) return;
+  const wasTri = isTriMode();
+  const inPair = pairSlots().includes(slot);
+  cancelPendingUploads(slot);
+  doc.text = '';
+  doc.name = '';
+  doc.format = '';
+  doc.source = null;
+  const input = document.getElementById(SLOT_INPUT[slot]);
+  if (input) input.value = '';
+  resetEditHistory();
+  resetReviews();
+
+  const finish = () => {
+    updateFileLabels();
+    updateLandingSlots();
+    if (typeof updateLandingCompareButton === 'function') updateLandingCompareButton();
+    if (typeof showToast === 'function') showToast(t('toastDocClosed'));
+  };
+
+  if (!document.body.classList.contains('is-comparing')) {
+    if (typeof projectDocsToPair === 'function') projectDocsToPair();
+    finish();
+    return;
+  }
+  // One version left is not a comparison: go back to the start page with that file
+  // still in its slot, so a second version can be added.
+  if (loadedDocCount() < 2) {
+    leaveComparison();
+    finish();
+    return;
+  }
+  // Only re-run the comparison when the closed version took part in it.
+  if (wasTri || inPair) {
+    if (!state.triModeChosen || !hasAllThreeDocs()) state.triMode = autoTriMode();
+    setTriMode(state.triMode, { auto: true });
+  } else {
+    document.body.classList.toggle('tri-available', hasAllThreeDocs());
+    if (typeof updateTriModeUI === 'function') updateTriModeUI();
+  }
+  finish();
+}
+
+
 [
-  { el: paneLeft, side: 'left' },
-  { el: paneRight, side: 'right' },
-  { el: paneUnified, side: 'right' },
-  { el: document.querySelector('.col-bar-left'), side: 'left' },
-  { el: document.querySelector('.col-bar-right'), side: 'right' },
-].forEach(({ el, side }) => {
+  { el: paneLeft, slot: 'a' },
+  { el: paneRight, slot: 'c' },
+  { el: paneUnified, slot: 'c' },
+].forEach(({ el, slot }) => {
   if (!el) return;
   el.addEventListener('dragover', e => {
     e.preventDefault();
-    (side === 'left' ? paneLeft : paneRight).classList.add('drag-over');
+    el.classList.add('drag-over');
   });
-  el.addEventListener('dragleave', () => {
-    (side === 'left' ? paneLeft : paneRight).classList.remove('drag-over');
-  });
+  el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
   el.addEventListener('drop', async e => {
     e.preventDefault();
     e.stopPropagation();
     dragCounter = 0;
     document.body.classList.remove('is-dragging-file');
-    paneLeft.classList.remove('drag-over');
-    paneRight.classList.remove('drag-over');
-    const actualSide = !state.leftText ? 'left' : side;
-    await handleDropFiles(e.dataTransfer.files, actualSide);
+    el.classList.remove('drag-over');
+    const empty = ['a', 'b', 'c'].find(s => !state.docs[s].text);
+    await handleDropFiles(e.dataTransfer.files, empty && slot === 'c' ? empty : slot);
   });
 });
 
+// Three columns: the drop position decides the slot.
+if (triView) {
+  triView.addEventListener('dragover', e => e.preventDefault());
+  triView.addEventListener('drop', async e => {
+    e.preventDefault();
+    dragCounter = 0;
+    document.body.classList.remove('is-dragging-file');
+    const rect = triScroll.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const slot = x < 0.34 ? 'a' : x < 0.67 ? 'b' : 'c';
+    await handleDropFiles(e.dataTransfer.files, slot);
+  });
+}
+
 const fileInputLeft = document.getElementById('file-input-left');
+const fileInputMiddle = document.getElementById('file-input-middle');
 const fileInputRight = document.getElementById('file-input-right');
-document.getElementById('btn-upload-left').addEventListener('click', () => fileInputLeft.click());
-document.getElementById('btn-upload-right').addEventListener('click', () => fileInputRight.click());
-fileInputLeft.addEventListener('change', e => handleDropFiles(e.target.files, 'left'));
-fileInputRight.addEventListener('change', e => handleDropFiles(e.target.files, 'right'));
+const bindClick = (btnId, input) => {
+  const btn = document.getElementById(btnId);
+  if (btn && input) btn.addEventListener('click', () => input.click());
+};
+bindClick('btn-upload-left', fileInputLeft);
+bindClick('btn-upload-middle', fileInputMiddle);
+bindClick('btn-upload-right', fileInputRight);
+if (fileInputLeft) fileInputLeft.addEventListener('change', e => handleDropFiles(e.target.files, 'a'));
+if (fileInputMiddle) fileInputMiddle.addEventListener('change', e => handleDropFiles(e.target.files, 'b'));
+if (fileInputRight) fileInputRight.addEventListener('change', e => handleDropFiles(e.target.files, 'c'));
 
-document.getElementById('btn-clear-left').addEventListener('click', () => {
-  cancelPendingUploads('left');
-  state.leftText = '';
-  state.leftName = '';
-  state.leftFormat = '';
-  resetEditHistory();
-  fileInputLeft.value = '';
-  runComparison();
+const startBtn = document.getElementById('btn-lp-compare');
+if (startBtn) startBtn.addEventListener('click', startLandingComparison);
+
+['left:a', 'middle:b', 'right:c'].forEach(pair => {
+  const [name, slot] = pair.split(':');
+  const btn = document.getElementById(`btn-clear-${name}`);
+  if (btn) btn.addEventListener('click', () => clearDocSlot(slot));
 });
 
-document.getElementById('btn-clear-right').addEventListener('click', () => {
-  cancelPendingUploads('right');
-  state.rightText = '';
-  state.rightName = '';
-  state.rightFormat = '';
-  resetEditHistory();
-  fileInputRight.value = '';
-  runComparison();
-});
+// Fill the start-page slots and their drop labels on first paint.
+updateLandingSlots();
+
+
+// Start over from the documents popover: closes every version and returns to the start page.
+{
+  const btn = document.getElementById('btn-files-new');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      if (typeof closeFilesPop === 'function') closeFilesPop(false);
+      clearComparison();
+    });
+  }
+}

@@ -1,0 +1,9 @@
+# Normalize text files to LF so scripts/check.mjs can compare the generated bundle byte for byte
+# on Windows, macOS and Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.woff binary
