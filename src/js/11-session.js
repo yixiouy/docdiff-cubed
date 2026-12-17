@@ -140,7 +140,7 @@ wrapGlobalFunction('resetEditHistory', original =>
 );
 
 wrapGlobalFunction('handleFileUpload', original =>
-  async function guardedFileUpload(file, side) {
+  async function guardedFileUpload(file, side, opts) {
     if (file && !sessionTracker.bypassGuard && isSessionDirty()) {
       const ok = await confirmDiscardEdits();
       if (!ok) {
@@ -149,7 +149,14 @@ wrapGlobalFunction('handleFileUpload', original =>
         return undefined;
       }
     }
-    return original.apply(this, arguments);
+    const result = await original.apply(this, arguments);
+    // Staging a file on the start page is a fresh baseline, not unsaved review work.
+    // The stage path only fills a slot (no runComparison), so without this the changed
+    // document makes isSessionDirty() true and the NEXT drop asks to discard work the
+    // user never did. A genuine review/edit still keeps the guard: it is checked before
+    // the load, and reviews/edits are not reset here.
+    if (opts && opts.stage && result && !sessionTracker.restoring) markSessionClean();
+    return result;
   }
 );
 

@@ -511,4 +511,49 @@ let groups = 0;
   groups++;
 }
 
+// Staging a file on the start page skips runComparison. Without a new clean baseline,
+// the changed slot looks like unsaved review work and the NEXT drop prompts to discard
+// work the user never did. A real review, however, must still trigger the guard.
+{
+  const start = session.indexOf("wrapGlobalFunction('handleFileUpload'");
+  const end = session.indexOf("wrapGlobalFunction('handleDropFiles'", start);
+  assert.ok(start >= 0 && end > start, 'handleFileUpload guard not found');
+
+  const cases = [
+    // opts, loadOk, restoring, dirty, allowed -> { loads, prompts, cleaned }
+    [{ stage: true }, true, false, false, true, 1, 0, 1],
+    [{ stage: true, keepNotice: true }, true, false, false, true, 1, 0, 1],
+    [{ stage: false }, true, false, false, true, 1, 0, 0],
+    [undefined, true, false, false, true, 1, 0, 0],
+    [{ stage: true }, false, false, false, true, 1, 0, 0],
+    [{ stage: true }, true, true, false, true, 1, 0, 0],
+    [{ stage: true }, true, false, true, false, 0, 1, 0],
+  ];
+  for (const [opts, loadOk, restoring, dirty, allowed, loads, prompts, cleaned] of cases) {
+    let wrapped, calls = 0, promptCount = 0, cleanCount = 0;
+    const tracker = { bypassGuard: 0, restoring };
+    const input = { value: 'C:\\fakepath\\a.txt' };
+    const ctx = {
+      sessionTracker: tracker,
+      isSessionDirty: () => dirty,
+      document: { getElementById: () => input },
+      confirmDiscardEdits: async () => { promptCount++; return allowed; },
+      markSessionClean: () => { cleanCount++; },
+      wrapGlobalFunction: (_, factory) => {
+        wrapped = factory(async () => { calls++; return loadOk; });
+      },
+    };
+    vm.createContext(ctx);
+    vm.runInContext(session.slice(start, end), ctx);
+    const out = await wrapped('a.txt', 'a', opts);
+    assert.equal(out, allowed ? loadOk : undefined);
+    assert.equal(calls, loads, 'load count');
+    assert.equal(promptCount, prompts, 'discard prompt count');
+    assert.equal(cleanCount, cleaned, 'clean baseline count');
+    assert.equal(tracker.bypassGuard, 0, 'guard restored');
+    if (!allowed) assert.equal(input.value, '', 'cancelled pick is cleared');
+  }
+  groups++;
+}
+
 console.log(`✓ App state guard tests passed (${groups} groups).`);
