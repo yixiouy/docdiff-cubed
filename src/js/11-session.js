@@ -17,7 +17,7 @@
  * settings; version 1 and 2 files still open as two-version comparisons.
  */
 
-const DOCDIFF_APP_VERSION = '3.0.0';
+const DOCDIFF_APP_VERSION = '3.0.2';
 const SESSION_FORMAT_ID = 'docdiff-session';
 const SESSION_FORMAT_VERSION = 3;
 const SESSION_FILE_EXT = '.docdiff';
