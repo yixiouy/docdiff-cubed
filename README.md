@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">  
+  <a href="https://yixiouy.github.io/docdiff-cubed/">Open the web app</a> ·<br>
   <a href="https://github.com/yixiouy/docdiff-cubed/releases/latest">Download the single HTML file</a> ·  
   <a href="https://github.com/yixiouy/docdiff-cubed">Source code</a> ·  
   <a href="https://github.com/tschnorpfeil/docdiff">Upstream project</a> ·  
@@ -131,8 +132,8 @@ The interface is available in **German, English and Simplified Chinese**, switch
 
 ## Quick start
 
-1. Download [`DocDiffCubed.html`](https://github.com/yixiouy/docdiff-cubed/releases/latest) (one file, about 3 MB).
-2. Open it from disk — no installation, no internet connection needed.
+1. Open the [hosted web app](https://yixiouy.github.io/docdiff-cubed/), or download [`DocDiffCubed.html`](https://github.com/yixiouy/docdiff-cubed/releases/latest) (one file, about 3 MB).
+2. If you downloaded the file, open it from disk — no installation or internet connection needed.
 3. Choose two or three versions (file picker, drag and drop, or paste text). There is a built-in three-version example in each language.
 4. Go through the changes; export what you need.
 

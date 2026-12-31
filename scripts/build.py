@@ -4,8 +4,9 @@ Builds the self-contained single-file bundle `DocDiffCubed.html` from `src/templ
 `src/styles.css`, `src/js/*.js` and `vendor/`.
 
 Doc Diff Cubed is a fork of Doc Diff (https://github.com/tschnorpfeil/docdiff). The fork is
-distributed as one downloadable HTML file (GitHub Releases); there is no hosted website
-build, so the page carries no canonical URL, hreflang alternates or structured site data.
+distributed as one downloadable HTML file (GitHub Releases) and as the same bundle on GitHub
+Pages; there is no separate website build, so the page carries no canonical URL, hreflang
+alternates or structured site data.
 
 The static HTML is rendered in German: that is what crawlers, no-JS visitors and the first
 paint see. The app translates every text at runtime and stores the chosen language.
