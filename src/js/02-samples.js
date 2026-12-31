@@ -304,18 +304,9 @@ for (const lang of Object.keys(SAMPLES)) {
   }
 }
 
-// A page built for one language (/en/) says so with data-page-lang; otherwise follow the browser.
-const pageLang = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-page-lang') : null;
-const browserLang = typeof navigator !== 'undefined' && navigator.language
-  ? navigator.language.toLowerCase()
-  : '';
-const initialLang = pageLang === 'en' || pageLang === 'de'
-  ? pageLang
-  : browserLang.startsWith('zh')
-  ? 'zh'
-  : browserLang.startsWith('de')
-  ? 'de'
-  : 'en';
+// The app opens in English regardless of the browser language. The language menu switches
+// to German or Chinese at runtime; no preference is persisted.
+const initialLang = 'en';
 
 // Chinese sample contract for the zh UI. Uses the same intake markers as the de/en samples.
 const PAGE = '\u001E';

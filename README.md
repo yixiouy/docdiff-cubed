@@ -106,7 +106,7 @@ The current state — all three documents, their order, the view and layer setti
 
 ### Languages
 
-The interface is available in **German, English and Simplified Chinese**, switchable at runtime from the top bar or the ⋯ menu. Numbers, dates and CJK text are diffed with script-aware tokenisation, so Chinese documents do not degrade into one-character noise.
+The interface opens in **English** by default and is available in **German, English and Simplified Chinese**, switchable at runtime from the top bar or the ⋯ menu. Numbers, dates and CJK text are diffed with script-aware tokenisation, so Chinese documents do not degrade into one-character noise.
 
 ## Your documents stay on your device
 

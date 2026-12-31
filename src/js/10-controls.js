@@ -626,22 +626,6 @@ function clearComparison() {
   if (typeof announce === 'function') announce(t('announceNewComparison'));
 }
 
-// A hosted page pinned to one language points browsers set to the other language to their page.
-(function showOtherLanguagePageHint() {
-  const hint = document.getElementById('lang-hint');
-  const link = document.getElementById('lang-hint-link');
-  if (!hint || !link || !pageLang || !/^https?:$/.test(location.protocol)) return;
-  const rawLang = (navigator.language || '').toLowerCase();
-  // There is no hosted Chinese page, so do not point Chinese browsers at the English one.
-  if (rawLang.startsWith('zh')) return;
-  const browserLang = rawLang.startsWith('de') ? 'de' : 'en';
-  if (browserLang === pageLang) return;
-  link.textContent = I18N[browserLang].otherPageHint;
-  link.lang = browserLang;
-  link.href = pageLang === 'de' ? 'en/' : '../';
-  hint.hidden = false;
-})();
-
 function setLanguage(next) {
   if (!I18N[next] || next === state.lang) return;
   const langHint = document.getElementById('lang-hint');

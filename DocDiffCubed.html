@@ -21,7 +21,7 @@
   - Mammoth.js v1.6.0: Copyright (c) Michael Williamson (BSD-2-Clause License)
   - jsdiff v5.2.0: Copyright (c) Kevin Decker (BSD-3-Clause License)
 -->
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -32,19 +32,19 @@
   <!-- Dark theme before the first paint: the app script runs only at the end of the large body, so
        without this the page paints light first and fades its buttons and drop slots to dark. -->
   <script>if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');</script>
-  <title>Doc Diff Cubed – drei Dokumentfassungen lokal vergleichen</title>
-  <meta name="description" content="Drei Fassungen eines Dokuments nebeneinander vergleichen: A→B und B→C, Wort für Wort markiert. PDF, Word oder Text, lokal im Browser, ohne Upload." />
+  <title>Doc Diff Cubed – compare three document versions locally</title>
+  <meta name="description" content="Compare three versions of a document side by side: A→B and B→C, marked word by word. PDF, Word or text, locally in your browser, no upload." />
   <meta name="application-name" content="Doc Diff Cubed" />
   <meta name="author" content="Tobias Schnorpfeil (original Doc Diff); Doc Diff Cubed contributors" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9f9" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#060606" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='100 80 340 340' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='gp' x1='135' y1='115' x2='395' y2='395' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23ff3b30'/%3E%3Cstop offset='24%25' stop-color='%23ef4444'/%3E%3Cstop offset='50%25' stop-color='%232563eb'/%3E%3Cstop offset='68%25' stop-color='%230284c7'/%3E%3Cstop offset='88%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2334c759'/%3E%3C/linearGradient%3E%3CradialGradient id='gr' cx='22%25' cy='18%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ff3b30'/%3E%3Cstop offset='100%25' stop-color='%23ff3b30' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='gb' cx='24%25' cy='80%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%231d4ed8' stop-opacity='0.95'/%3E%3Cstop offset='100%25' stop-color='%232563eb' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='gg' cx='84%25' cy='68%25' r='58%25'%3E%3Cstop offset='0%25' stop-color='%2330d158'/%3E%3Cstop offset='100%25' stop-color='%2310b981' stop-opacity='0'/%3E%3C/radialGradient%3E%3CclipPath id='dChip'%3E%3Cpath d='M 122 170 L 194 98 H 262 C 358 98 420 162 420 256 C 420 350 358 414 262 414 H 170 C 143.5 414 122 392.5 122 366 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23dChip)'%3E%3Crect x='100' y='80' width='340' height='340' fill='url(%23gp)'/%3E%3Crect x='100' y='80' width='340' height='340' fill='url(%23gb)'/%3E%3Crect x='100' y='80' width='340' height='340' fill='url(%23gr)'/%3E%3Crect x='100' y='80' width='340' height='340' fill='url(%23gg)'/%3E%3C/g%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Doc Diff Cubed – drei Dokumentfassungen lokal vergleichen" />
-  <meta property="og:description" content="Drei Fassungen eines Dokuments nebeneinander vergleichen: A→B und B→C, Wort für Wort markiert. PDF, Word oder Text, lokal im Browser, ohne Upload." />
+  <meta property="og:title" content="Doc Diff Cubed – compare three document versions locally" />
+  <meta property="og:description" content="Compare three versions of a document side by side: A→B and B→C, marked word by word. PDF, Word or text, locally in your browser, no upload." />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Doc Diff Cubed – drei Dokumentfassungen lokal vergleichen" />
-  <meta name="twitter:description" content="Drei Fassungen eines Dokuments nebeneinander vergleichen: A→B und B→C, Wort für Wort markiert. PDF, Word oder Text, lokal im Browser, ohne Upload." />
+  <meta name="twitter:title" content="Doc Diff Cubed – compare three document versions locally" />
+  <meta name="twitter:description" content="Compare three versions of a document side by side: A→B and B→C, marked word by word. PDF, Word or text, locally in your browser, no upload." />
 
   <style>
 @font-face {
@@ -4137,7 +4137,7 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
   <!-- ── 1. TOP BAR: the only permanent chrome of the comparison (≈52 px) ───────────────── -->
   <header class="topbar" id="topbar">
     <div class="tb-left">
-      <button type="button" class="tb-brand" id="btn-home" data-i18n-label="homeTitle" aria-label="Zur Startseite">
+      <button type="button" class="tb-brand" id="btn-home" data-i18n-label="homeTitle" aria-label="Back to start page">
       <svg class="brand-logo" width="18" height="18" viewBox="0 0 512 512" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="blg-prism" x1="135" y1="115" x2="395" y2="395" gradientUnits="userSpaceOnUse">
@@ -4185,54 +4185,54 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
           <svg class="icon tb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="popover files-pop" id="files-pop" role="group" aria-labelledby="files-pop-title" hidden>
-          <h2 class="sr-only" id="files-pop-title" data-i18n="filesTitle">Dokumente</h2>
+          <h2 class="sr-only" id="files-pop-title" data-i18n="filesTitle">Documents</h2>
           <section class="fp-doc" data-slot="a">
-            <p class="fp-role"><span data-i18n="docSlotA">Fassung A</span><span class="fp-view-tag" data-i18n="docInView" hidden>In Ansicht</span></p>
+            <p class="fp-role"><span data-i18n="docSlotA">Version A</span><span class="fp-view-tag" data-i18n="docInView" hidden>In view</span></p>
             <p class="fp-name" id="fp-name-left"></p>
             <p class="fp-meta" id="meta-left"></p>
             <div class="fp-actions">
             
-            <button type="button" class="btn fp-btn" id="btn-upload-left" aria-label="Alte Fassung ersetzen…" data-i18n-label="replaceLeft">
+            <button type="button" class="btn fp-btn" id="btn-upload-left" aria-label="Replace old version…" data-i18n-label="replaceLeft">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span data-i18n="replaceShort">Ersetzen…</span>
+              <span data-i18n="replaceShort">Replace…</span>
             </button>
-            <button type="button" class="btn btn-icon btn-ghost fp-close" id="btn-clear-left" aria-label="Alte Fassung schließen" data-i18n-label="slotCloseLeft" data-tooltip="" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <button type="button" class="btn btn-icon btn-ghost fp-close" id="btn-clear-left" aria-label="Close old version" data-i18n-label="slotCloseLeft" data-tooltip="" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             </div>
           </section>
           <section class="fp-doc" data-slot="b">
-            <p class="fp-role"><span data-i18n="docSlotB">Fassung B</span><span class="fp-view-tag" data-i18n="docInView" hidden>In Ansicht</span></p>
+            <p class="fp-role"><span data-i18n="docSlotB">Version B</span><span class="fp-view-tag" data-i18n="docInView" hidden>In view</span></p>
             <p class="fp-name" id="fp-name-middle"></p>
             <p class="fp-meta" id="meta-middle"></p>
             <div class="fp-actions">
             
-            <button type="button" class="btn fp-btn" id="btn-upload-middle" aria-label="Mittlere Fassung ersetzen…" data-i18n-label="replaceMiddle">
+            <button type="button" class="btn fp-btn" id="btn-upload-middle" aria-label="Replace middle version…" data-i18n-label="replaceMiddle">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span data-i18n="replaceShort">Ersetzen…</span>
+              <span data-i18n="replaceShort">Replace…</span>
             </button>
-            <button type="button" class="btn btn-icon btn-ghost fp-close" id="btn-clear-middle" aria-label="Mittlere Fassung schließen" data-i18n-label="slotCloseMiddle" data-tooltip="" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <button type="button" class="btn btn-icon btn-ghost fp-close" id="btn-clear-middle" aria-label="Close middle version" data-i18n-label="slotCloseMiddle" data-tooltip="" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             </div>
           </section>
           <section class="fp-doc" data-slot="c">
-            <p class="fp-role"><span data-i18n="docSlotC">Fassung C</span><span class="fp-view-tag" data-i18n="docInView" hidden>In Ansicht</span></p>
+            <p class="fp-role"><span data-i18n="docSlotC">Version C</span><span class="fp-view-tag" data-i18n="docInView" hidden>In view</span></p>
             <p class="fp-name" id="fp-name-right"></p>
             <p class="fp-meta" id="meta-right"></p>
             <div class="fp-actions">
             
-            <button type="button" class="btn fp-btn" id="btn-upload-right" aria-label="Neue Fassung ersetzen…" data-i18n-label="replaceRight">
+            <button type="button" class="btn fp-btn" id="btn-upload-right" aria-label="Replace new version…" data-i18n-label="replaceRight">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span data-i18n="replaceShort">Ersetzen…</span>
+              <span data-i18n="replaceShort">Replace…</span>
             </button>
-            <button type="button" class="btn btn-icon btn-ghost fp-close" id="btn-clear-right" aria-label="Neue Fassung schließen" data-i18n-label="slotCloseRight" data-tooltip="" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <button type="button" class="btn btn-icon btn-ghost fp-close" id="btn-clear-right" aria-label="Close new version" data-i18n-label="slotCloseRight" data-tooltip="" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             </div>
           </section>
           <div class="fp-foot">
             <button type="button" class="btn btn-ghost fp-btn" id="btn-swap-docs">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-              <span data-i18n="swapBtn">Alte und neue Fassung tauschen</span>
+              <span data-i18n="swapBtn">Swap old and new version</span>
             </button>
             <button type="button" class="btn btn-ghost fp-btn" id="btn-files-new">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              <span data-i18n="clearBtn">Neue Dateien wählen</span>
+              <span data-i18n="clearBtn">Choose new files</span>
             </button>
           </div>
         </div>
@@ -4240,35 +4240,35 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
       <!-- Reorder: in a pair view this swaps the two documents, in the three-way view it opens
            the order panel where versions can be dragged or picked two at a time. -->
       <div class="pop-wrap compare-only hide-phone" id="swap-wrap">
-        <button type="button" class="tb-icon-btn tb-swap" id="btn-swap-quick" aria-label="Alte und neue Fassung tauschen" data-i18n-label="swapBtn" data-tooltip="" aria-expanded="false" aria-controls="reorder-pop">
+        <button type="button" class="tb-icon-btn tb-swap" id="btn-swap-quick" aria-label="Swap old and new version" data-i18n-label="swapBtn" data-tooltip="" aria-expanded="false" aria-controls="reorder-pop">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
-        <div class="reorder-pop" id="reorder-pop" role="dialog" aria-label="Reihenfolge" data-i18n-label="reorderTitle" hidden>
+        <div class="reorder-pop" id="reorder-pop" role="dialog" aria-label="Order" data-i18n-label="reorderTitle" hidden>
           <div class="reorder-head">
-            <span data-i18n="reorderTitle">Reihenfolge</span>
-            <button type="button" class="btn btn-icon btn-ghost reorder-close" id="btn-reorder-close" aria-label="Schließen" data-i18n-label="close">
+            <span data-i18n="reorderTitle">Order</span>
+            <button type="button" class="btn btn-icon btn-ghost reorder-close" id="btn-reorder-close" aria-label="Close" data-i18n-label="close">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
           </div>
           <div class="reorder-list" id="reorder-list"></div>
-          <p class="reorder-hint" data-i18n="reorderHint">Ziehen Sie eine Fassung auf eine andere, oder wählen Sie zwei Fassungen zum Tauschen.</p>
+          <p class="reorder-hint" data-i18n="reorderHint">Drag one version onto another, or select two versions to swap them.</p>
         </div>
       </div>
-      <div class="tri-switch compare-only" id="tri-switch" role="group" aria-label="Vergleichsansicht" data-i18n-label="triSwitchLabel">
-        <button type="button" class="tri-switch-btn" data-tri-mode="tri" aria-pressed="false" aria-label="Drei Fassungen nebeneinander" data-i18n-label="triModeTri" data-tooltip="">3×</button>
-        <button type="button" class="tri-switch-btn" data-tri-mode="ab" aria-pressed="false" aria-label="A und B vergleichen" data-i18n-label="triModeAB" data-tooltip="">A–B</button>
-        <button type="button" class="tri-switch-btn" data-tri-mode="bc" aria-pressed="false" aria-label="B und C vergleichen" data-i18n-label="triModeBC" data-tooltip="">B–C</button>
-        <button type="button" class="tri-switch-btn" data-tri-mode="ac" aria-pressed="false" aria-label="A und C vergleichen" data-i18n-label="triModeAC" data-tooltip="">A–C</button>
+      <div class="tri-switch compare-only" id="tri-switch" role="group" aria-label="Comparison view" data-i18n-label="triSwitchLabel">
+        <button type="button" class="tri-switch-btn" data-tri-mode="tri" aria-pressed="false" aria-label="Three versions side by side" data-i18n-label="triModeTri" data-tooltip="">3×</button>
+        <button type="button" class="tri-switch-btn" data-tri-mode="ab" aria-pressed="false" aria-label="Compare A and B" data-i18n-label="triModeAB" data-tooltip="">A–B</button>
+        <button type="button" class="tri-switch-btn" data-tri-mode="bc" aria-pressed="false" aria-label="Compare B and C" data-i18n-label="triModeBC" data-tooltip="">B–C</button>
+        <button type="button" class="tri-switch-btn" data-tri-mode="ac" aria-pressed="false" aria-label="Compare A and C" data-i18n-label="triModeAC" data-tooltip="">A–C</button>
       </div>
     </div>
 
     <div class="tb-center compare-only">
-      <div class="stepper" role="group" aria-label="Änderungen durchgehen" data-i18n-label="dockLabel">
-        <button type="button" class="tb-icon-btn" id="btn-prev" aria-label="Vorherige Änderung" data-i18n-label="prevLabel">
+      <div class="stepper" role="group" aria-label="Go through the changes" data-i18n-label="dockLabel">
+        <button type="button" class="tb-icon-btn" id="btn-prev" aria-label="Previous change" data-i18n-label="prevLabel">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </button>
         <span class="step-pos" id="step-pos">0 von 0</span>
-        <button type="button" class="tb-icon-btn" id="btn-next" aria-label="Nächste Änderung" data-i18n-label="nextLabel">
+        <button type="button" class="tb-icon-btn" id="btn-next" aria-label="Next change" data-i18n-label="nextLabel">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
@@ -4278,7 +4278,7 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
       <!-- Help: same place on the landing page and in the comparison -->
       <button type="button" class="btn btn-ghost hide-phone-compare" id="btn-help">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-        <span data-i18n="helpBtn">Hilfe</span>
+        <span data-i18n="helpBtn">Help</span>
       </button>
       <!-- Landing page only -->
       <div class="lang-wrap landing-only">
@@ -4297,20 +4297,20 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
 
       <!-- Comparison only -->
       <div class="search compare-only" id="search-wrap">
-        <button type="button" class="tb-icon-btn" id="btn-search" aria-expanded="false" aria-controls="search-panel" aria-label="Im Dokument suchen" data-i18n-label="searchLabel">
+        <button type="button" class="tb-icon-btn" id="btn-search" aria-expanded="false" aria-controls="search-panel" aria-label="Find in document" data-i18n-label="searchLabel">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <div class="search-panel" id="search-panel" role="search" hidden>
           <svg class="icon search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="search-input" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Im Dokument suchen" data-i18n-label="searchLabel" aria-describedby="search-count" />
+          <input type="search" id="search-input" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Find in document" data-i18n-label="searchLabel" aria-describedby="search-count" />
           <span class="search-count" id="search-count" role="status" aria-live="polite" aria-atomic="true"></span>
-          <button type="button" class="tb-icon-btn sm" id="btn-search-prev" aria-label="Vorheriger Treffer (Umschalt+Enter)" data-i18n-label="searchPrev">
+          <button type="button" class="tb-icon-btn sm" id="btn-search-prev" aria-label="Previous match (Shift+Enter)" data-i18n-label="searchPrev">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
           </button>
-          <button type="button" class="tb-icon-btn sm" id="btn-search-next" aria-label="Nächster Treffer (Enter)" data-i18n-label="searchNext">
+          <button type="button" class="tb-icon-btn sm" id="btn-search-next" aria-label="Next match (Enter)" data-i18n-label="searchNext">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <button type="button" class="tb-icon-btn sm" id="btn-search-close" aria-label="Suche schließen (Esc)" data-i18n-label="searchClose">
+          <button type="button" class="tb-icon-btn sm" id="btn-search-close" aria-label="Close search (Esc)" data-i18n-label="searchClose">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
@@ -4319,41 +4319,41 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
       <div class="menu-wrap compare-only" id="view-menu-wrap">
         <button type="button" class="btn btn-ghost tb-btn hide-phone" id="btn-view-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="view-menu">
           <svg class="icon tb-compact-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
-          <span class="tb-label" data-i18n="viewMenu">Ansicht</span>
+          <span class="tb-label" data-i18n="viewMenu">View</span>
           <svg class="icon tb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="menu menu-right" id="view-menu" role="menu" aria-labelledby="btn-view-menu" hidden>
           <div class="menu-group" role="group" aria-labelledby="vm-tri">
-            <span class="menu-label" id="vm-tri" data-i18n="triSection">Dreifachvergleich</span>
+            <span class="menu-label" id="vm-tri" data-i18n="triSection">Three-way comparison</span>
             <div class="menu-seg menu-seg-wrap">
-              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" id="btn-tri-mode-tri"><span data-i18n="triModeTriShort">3 Fassungen</span></button>
+              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" id="btn-tri-mode-tri"><span data-i18n="triModeTriShort">3 versions</span></button>
               <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="true" id="btn-tri-mode-ab"><span data-i18n="triModeABShort">A–B</span></button>
               <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" id="btn-tri-mode-bc"><span data-i18n="triModeBCShort">B–C</span></button>
               <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" id="btn-tri-mode-ac"><span data-i18n="triModeACShort">A–C</span></button>
             </div>
-            <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-layer-ab"><span class="mi-check" aria-hidden="true"></span><span data-i18n="triLayerAB">A→B hervorheben</span></button>
-            <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-layer-bc"><span class="mi-check" aria-hidden="true"></span><span data-i18n="triLayerBC">B→C hervorheben</span></button>
+            <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-layer-ab"><span class="mi-check" aria-hidden="true"></span><span data-i18n="triLayerAB">Highlight A→B</span></button>
+            <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-layer-bc"><span class="mi-check" aria-hidden="true"></span><span data-i18n="triLayerBC">Highlight B→C</span></button>
           </div>
           <div class="menu-sep" role="separator"></div>
           <div class="menu-group hide-phone" role="group" aria-labelledby="vm-layout">
-            <span class="menu-label" id="vm-layout" data-i18n="viewLayoutLabel">Darstellung</span>
+            <span class="menu-label" id="vm-layout" data-i18n="viewLayoutLabel">Layout</span>
             <div class="menu-seg">
-              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="true" id="btn-mode-split"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M12 4v16"/></svg><span data-i18n="modeSplit">Nebeneinander</span></button>
-              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" id="btn-mode-inline"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M3 12h18"/></svg><span data-i18n="modeInline">Untereinander</span></button>
+              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="true" id="btn-mode-split"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M12 4v16"/></svg><span data-i18n="modeSplit">Side by side</span></button>
+              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" id="btn-mode-inline"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M3 12h18"/></svg><span data-i18n="modeInline">Inline</span></button>
             </div>
           </div>
           <div class="menu-sep hide-phone" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-page-breaks"><span class="mi-check" aria-hidden="true"></span><span data-i18n="pageBreaks">Seitenumbrüche anzeigen</span></button>
-          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="false" id="btn-only-changes"><span class="mi-check" aria-hidden="true"></span><span data-i18n="onlyChanges">Nur Änderungen</span></button>
-          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-filter-hf"><span class="mi-check" aria-hidden="true"></span><span data-i18n="hfFilterBtn">Kopf-/Fußzeilen ausblenden</span><span class="mi-hint" id="hf-count-badge"></span></button>
-          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-toggle-sidebar"><span class="mi-check" aria-hidden="true"></span><span data-i18n="sidebarToggle">Änderungsliste</span></button>
+          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-page-breaks"><span class="mi-check" aria-hidden="true"></span><span data-i18n="pageBreaks">Show page breaks</span></button>
+          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="false" id="btn-only-changes"><span class="mi-check" aria-hidden="true"></span><span data-i18n="onlyChanges">Changes only</span></button>
+          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-filter-hf"><span class="mi-check" aria-hidden="true"></span><span data-i18n="hfFilterBtn">Hide headers &amp; footers</span><span class="mi-hint" id="hf-count-badge"></span></button>
+          <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="true" id="btn-toggle-sidebar"><span class="mi-check" aria-hidden="true"></span><span data-i18n="sidebarToggle">List of changes</span></button>
           <div class="menu-sep" role="separator"></div>
           <div class="menu-group" role="group" aria-labelledby="vm-theme">
-            <span class="menu-label" id="vm-theme" data-i18n="themeLabel">Farbschema</span>
+            <span class="menu-label" id="vm-theme" data-i18n="themeLabel">Colour scheme</span>
             <div class="menu-seg">
-              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" data-theme-pref="light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span data-i18n="themeLight">Hell</span></button>
-              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" data-theme-pref="dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span data-i18n="themeDark">Dunkel</span></button>
-              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="true" data-theme-pref="system"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span data-i18n="themeSystem">Wie System</span></button>
+              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" data-theme-pref="light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span data-i18n="themeLight">Light</span></button>
+              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="false" data-theme-pref="dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span data-i18n="themeDark">Dark</span></button>
+              <button type="button" class="menu-item seg-item" role="menuitemradio" aria-checked="true" data-theme-pref="system"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span data-i18n="themeSystem">Same as system</span></button>
             </div>
           </div>
         </div>
@@ -4361,80 +4361,80 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
 
       <button type="button" class="btn btn-ghost tb-btn compare-only tablet-only" id="btn-list" aria-expanded="false" aria-controls="sidebar">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        <span class="tb-label" data-i18n="mobList">Liste</span>
+        <span class="tb-label" data-i18n="mobList">List</span>
         <span class="tb-count" id="btn-list-count">0</span>
       </button>
 
       <div class="menu-wrap compare-only" id="export-dropdown-wrap">
         <button type="button" class="btn btn-primary tb-btn hide-phone" id="btn-export-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span id="i18n-btn-export" data-i18n="exportBtn">Exportieren</span>
+          <span id="i18n-btn-export" data-i18n="exportBtn">Export</span>
           <svg class="icon tb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="menu menu-right menu-export" id="export-menu" role="menu" aria-labelledby="btn-export-menu" hidden>
           <div class="menu-group" data-scope="pair" role="group" aria-labelledby="exp-sec-final">
-            <div class="menu-label menu-label-2line" id="exp-sec-final"><span data-i18n="expSecFinal">Endfassung</span><span class="menu-label-desc" id="exp-sec-final-desc" data-i18n="expSecFinalDesc">Neue Fassung mit Ihren Entscheidungen, ohne Markierungen</span></div>
+            <div class="menu-label menu-label-2line" id="exp-sec-final"><span data-i18n="expSecFinal">Final version</span><span class="menu-label-desc" id="exp-sec-final-desc" data-i18n="expSecFinalDesc">The new version with your decisions, without marks</span></div>
             <button type="button" class="menu-item mi-2line" data-export="word-final" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expWordFinal">Word (.docx)</span><span class="mi-desc" id="exp-desc-word-final"></span></span></button>
-            <button type="button" class="menu-item mi-2line" data-export="print-final" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 18h4"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expPdfFinal">PDF</span><span class="mi-desc" id="exp-desc-print-final" data-i18n="expPdfFinalDesc">Sauberes Dokument, im Druckdialog „Als PDF sichern“</span></span></button>
-            <button type="button" class="menu-item mi-2line" data-export="copy" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expCopy">Text der neuen Fassung kopieren</span><span class="mi-desc" id="exp-desc-copy" data-i18n="expCopyDesc">Reiner Text für E-Mail oder andere Programme</span></span></button>
+            <button type="button" class="menu-item mi-2line" data-export="print-final" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 18h4"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expPdfFinal">PDF</span><span class="mi-desc" id="exp-desc-print-final" data-i18n="expPdfFinalDesc">A clean document; choose “Save as PDF” in the print dialog</span></span></button>
+            <button type="button" class="menu-item mi-2line" data-export="copy" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expCopy">Copy text of the new version</span><span class="mi-desc" id="exp-desc-copy" data-i18n="expCopyDesc">Plain text for email or other apps</span></span></button>
           </div>
           <div class="menu-sep" data-scope="pair" role="separator"></div>
           <div class="menu-group" data-scope="pair" role="group" aria-labelledby="exp-sec-compare">
-            <div class="menu-label menu-label-2line" id="exp-sec-compare"><span data-i18n="expSecCompare">Vergleich</span><span class="menu-label-desc" data-i18n="expSecCompareDesc">Alt → neu mit allen Markierungen, zum Prüfen oder Weitergeben</span></div>
-            <button type="button" class="menu-item mi-2line" data-export="word" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expWord">Word mit Änderungsverfolgung (.docx)</span><span class="mi-desc" id="exp-desc-word"></span></span></button>
-            <button type="button" class="menu-item mi-2line" data-export="print-split" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M12 4v16"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expPdfSplit">PDF nebeneinander</span><span class="mi-desc" id="exp-desc-print-split" data-i18n="expPdfSplitDesc">Querformat, alte und neue Fassung in zwei Spalten</span></span></button>
-            <button type="button" class="menu-item mi-2line" data-export="print-inline" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="18" x="4" y="3" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expPdfInline">PDF als Fließtext</span><span class="mi-desc" id="exp-desc-print-inline" data-i18n="expPdfInlineDesc">Hochformat, Änderungen im Text markiert</span></span></button>
+            <div class="menu-label menu-label-2line" id="exp-sec-compare"><span data-i18n="expSecCompare">Comparison</span><span class="menu-label-desc" data-i18n="expSecCompareDesc">Old → new with all marks, to review or pass on</span></div>
+            <button type="button" class="menu-item mi-2line" data-export="word" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expWord">Word with tracked changes (.docx)</span><span class="mi-desc" id="exp-desc-word"></span></span></button>
+            <button type="button" class="menu-item mi-2line" data-export="print-split" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M12 4v16"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expPdfSplit">PDF side by side</span><span class="mi-desc" id="exp-desc-print-split" data-i18n="expPdfSplitDesc">Landscape, old and new version in two columns</span></span></button>
+            <button type="button" class="menu-item mi-2line" data-export="print-inline" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="18" x="4" y="3" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg><span class="mi-text"><span class="mi-title" data-i18n="expPdfInline">PDF as running text</span><span class="mi-desc" id="exp-desc-print-inline" data-i18n="expPdfInlineDesc">Portrait, changes marked in the text</span></span></button>
           </div>
           <div class="menu-sep" data-scope="pair" role="separator"></div>
-          <button type="button" class="menu-item" data-scope="pair" role="menuitem" id="btn-more-formats" aria-expanded="false" aria-controls="more-formats"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span data-i18n="moreFormats">Weitere Formate</span><svg class="icon mi-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button type="button" class="menu-item" data-scope="pair" role="menuitem" id="btn-more-formats" aria-expanded="false" aria-controls="more-formats"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span data-i18n="moreFormats">More formats</span><svg class="icon mi-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
           <div class="menu-sub" id="more-formats" data-scope="pair" role="group" aria-labelledby="btn-more-formats" hidden>
-            <button type="button" class="menu-item" data-export="html" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg><span data-i18n="expHtml">Bericht als Webseite (.html)</span></button>
-            <button type="button" class="menu-item" data-export="md" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-i18n="expMd">Bericht als Markdown (.md)</span></button>
-            <button type="button" class="menu-item" data-export="txt" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-i18n="expTxt">Endfassung als Textdatei (.txt)</span></button>
+            <button type="button" class="menu-item" data-export="html" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg><span data-i18n="expHtml">Report as web page (.html)</span></button>
+            <button type="button" class="menu-item" data-export="md" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-i18n="expMd">Report as Markdown (.md)</span></button>
+            <button type="button" class="menu-item" data-export="txt" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-i18n="expTxt">Final version as text file (.txt)</span></button>
           </div>
           <div class="menu-sep" data-scope="tri" role="separator"></div>
           <div class="menu-group" data-scope="tri" role="group" aria-labelledby="tri-exp-report">
-            <div class="menu-label menu-label-2line" id="tri-exp-report"><span data-i18n="triExpReportTitle">Dreifachbericht</span><span class="menu-label-desc" data-i18n="triExpReportDesc">Alle Änderungen A→B und B→C in drei Spalten</span></div>
-            <button type="button" class="menu-item" data-export="tri-html" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg><span data-i18n="triExpHtml">Bericht als Webseite (.html)</span></button>
-            <button type="button" class="menu-item" data-export="tri-md" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-i18n="triExpMd">Bericht als Markdown (.md)</span></button>
-            <button type="button" class="menu-item" data-export="tri-pdf-columns" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/></svg><span data-i18n="triExpPdfColumns">PDF · drei Spalten (quer)</span></button>
-            <button type="button" class="menu-item" data-export="tri-pdf-stack" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="18" x="4" y="3" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg><span data-i18n="triExpPdfStack">PDF · untereinander (hoch)</span></button>
+            <div class="menu-label menu-label-2line" id="tri-exp-report"><span data-i18n="triExpReportTitle">Three-way report</span><span class="menu-label-desc" data-i18n="triExpReportDesc">Every A→B and B→C change in three columns</span></div>
+            <button type="button" class="menu-item" data-export="tri-html" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg><span data-i18n="triExpHtml">Report as web page (.html)</span></button>
+            <button type="button" class="menu-item" data-export="tri-md" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-i18n="triExpMd">Report as Markdown (.md)</span></button>
+            <button type="button" class="menu-item" data-export="tri-pdf-columns" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="16" x="3" y="4" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/></svg><span data-i18n="triExpPdfColumns">PDF · three columns (landscape)</span></button>
+            <button type="button" class="menu-item" data-export="tri-pdf-stack" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="18" x="4" y="3" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg><span data-i18n="triExpPdfStack">PDF · stacked (portrait)</span></button>
           </div>
           <div class="menu-group" data-scope="tri" role="group" aria-labelledby="tri-exp-final">
-            <div class="menu-label menu-label-2line" id="tri-exp-final"><span data-i18n="triExpFinalTitle">Endfassung C</span><span class="menu-label-desc" data-i18n="triExpFinalDesc">Fassung C ohne Markierungen</span></div>
-            <button type="button" class="menu-item" data-export="tri-txt" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-i18n="triExpTxt">C als Textdatei (.txt)</span></button>
-            <button type="button" class="menu-item" data-export="tri-copy" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span data-i18n="triExpCopy">C in die Zwischenablage</span></button>
+            <div class="menu-label menu-label-2line" id="tri-exp-final"><span data-i18n="triExpFinalTitle">Final version C</span><span class="menu-label-desc" data-i18n="triExpFinalDesc">Version C without marks</span></div>
+            <button type="button" class="menu-item" data-export="tri-txt" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-i18n="triExpTxt">C as text file (.txt)</span></button>
+            <button type="button" class="menu-item" data-export="tri-copy" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span data-i18n="triExpCopy">Copy C to clipboard</span></button>
           </div>
           <div class="menu-sep" data-scope="tri" role="separator"></div>
           <div class="menu-group" data-scope="tri" role="group" aria-labelledby="tri-exp-word">
-            <div class="menu-label menu-label-2line" id="tri-exp-word"><span data-i18n="triExpWordTitle">Word mit Änderungsverfolgung</span><span class="menu-label-desc" data-i18n="triExpWordDesc">Word kennt nur eine lineare Historie – daher je Paar eine Datei</span></div>
+            <div class="menu-label menu-label-2line" id="tri-exp-word"><span data-i18n="triExpWordTitle">Word with tracked changes</span><span class="menu-label-desc" data-i18n="triExpWordDesc">Word has one linear history – so one file per pair</span></div>
             <button type="button" class="menu-item" data-export="tri-word-ab" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span>A → B</span></button>
             <button type="button" class="menu-item" data-export="tri-word-bc" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span>B → C</span></button>
-            <button type="button" class="menu-item" data-export="tri-word-ac" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span data-i18n="triExpWordAC">A → C (Nettoänderung)</span></button>
+            <button type="button" class="menu-item" data-export="tri-word-ac" role="menuitem"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m8 13 1.5 5 2.5-4 2.5 4 1.5-5"/></svg><span data-i18n="triExpWordAC">A → C (net change)</span></button>
           </div>
         </div>
       </div>
 
       <div class="menu-wrap compare-only" id="more-menu-wrap">
-        <button type="button" class="tb-icon-btn" id="btn-more" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="Weitere Aktionen" data-i18n-label="moreLabel">
+        <button type="button" class="tb-icon-btn" id="btn-more" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="More actions" data-i18n-label="moreLabel">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
         </button>
         <div class="menu menu-right" id="more-menu" role="menu" aria-labelledby="btn-more" hidden>
-          <button type="button" class="menu-item" role="menuitem" id="btn-clear"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span data-i18n="clearBtn">Neue Dateien wählen</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-paste-modal" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-i18n="textBtn">Text einfügen/bearbeiten</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-clear"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span data-i18n="clearBtn">Choose new files</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-paste-modal" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-i18n="textBtn">Paste or edit text</span></button>
           <div class="menu-sep" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" data-session-action="save" id="menu-save"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span data-i18n="sessionSave">Arbeitsstand speichern…</span></button>
-          <button type="button" class="menu-item btn-open-session" role="menuitem" id="menu-open"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg><span data-i18n="sessionOpen">Arbeitsstand öffnen…</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-session-action="save" id="menu-save"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span data-i18n="sessionSave">Save work…</span></button>
+          <button type="button" class="menu-item btn-open-session" role="menuitem" id="menu-open"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg><span data-i18n="sessionOpen">Open saved work…</span></button>
           <div class="menu-sep" role="separator"></div>
-          <button type="button" class="menu-item phone-only" role="menuitem" id="menu-view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg><span data-i18n="viewMenu">Ansicht</span></button>
-          <button type="button" class="menu-item phone-only" role="menuitem" id="menu-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="helpMenu">Hilfe &amp; Tastenkürzel</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="menu-lang"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg><span data-i18n="langMenu">Sprache</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-about-info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span data-i18n="aboutMenu">Über Doc Diff Cubed</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-privacy-info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span data-i18n="footerPrivacy">Datenschutz</span></button>
-          <a class="menu-item" role="menuitem" href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span data-i18n="githubMenu">Quellcode auf GitHub</span></a>
+          <button type="button" class="menu-item phone-only" role="menuitem" id="menu-view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg><span data-i18n="viewMenu">View</span></button>
+          <button type="button" class="menu-item phone-only" role="menuitem" id="menu-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="helpMenu">Help &amp; shortcuts</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="menu-lang"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg><span data-i18n="langMenu">Language</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-about-info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span data-i18n="aboutMenu">About Doc Diff Cubed</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-privacy-info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span data-i18n="footerPrivacy">Privacy</span></button>
+          <a class="menu-item" role="menuitem" href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span data-i18n="githubMenu">Source code on GitHub</span></a>
         </div>
       </div>
-      <button type="button" class="tb-icon-btn compare-only" id="btn-rail" aria-expanded="true" aria-controls="sidebar" aria-label="Änderungsliste" data-i18n-label="sidebarToggle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></button>
+      <button type="button" class="tb-icon-btn compare-only" id="btn-rail" aria-expanded="true" aria-controls="sidebar" aria-label="List of changes" data-i18n-label="sidebarToggle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></button>
     </div>
   </header>
 
@@ -4442,46 +4442,46 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
   <main class="workspace" id="main">
     <h1 class="sr-only compare-only" id="compare-heading" tabindex="-1">Doc Diff</h1>
     <section class="doc-pane doc-pane-left" id="pane-left" data-side="left" tabindex="0" aria-label="Alte Fassung">
-      <div class="pane-caption" id="cap-left"><span data-i18n="colLeft">Alte Fassung</span><span class="cap-sep" aria-hidden="true"> · </span><span class="cap-file" id="filename-left"></span></div>
+      <div class="pane-caption" id="cap-left"><span data-i18n="colLeft">Old version</span><span class="cap-sep" aria-hidden="true"> · </span><span class="cap-file" id="filename-left"></span></div>
       <div class="drop-zone-overlay">
-        <div class="drop-box" id="i18n-drop-left" data-i18n="dropLeft">Alte Fassung hier ablegen</div>
+        <div class="drop-box" id="i18n-drop-left" data-i18n="dropLeft">Drop the old version here</div>
       </div>
       <div class="doc-sheet" id="sheet-left"></div>
     </section>
 
     <section class="doc-pane doc-pane-right" id="pane-right" data-side="right" tabindex="0" aria-label="Neue Fassung">
-      <div class="pane-caption" id="cap-right"><span data-i18n="colRight">Neue Fassung</span><span class="cap-sep" aria-hidden="true"> · </span><span class="cap-file" id="filename-right"></span></div>
+      <div class="pane-caption" id="cap-right"><span data-i18n="colRight">New version</span><span class="cap-sep" aria-hidden="true"> · </span><span class="cap-file" id="filename-right"></span></div>
       <div class="drop-zone-overlay">
-        <div class="drop-box" id="i18n-drop-right" data-i18n="dropRight">Neue Fassung hier ablegen</div>
+        <div class="drop-box" id="i18n-drop-right" data-i18n="dropRight">Drop the new version here</div>
       </div>
       <div class="doc-sheet" id="sheet-right"></div>
     </section>
 
-    <section class="tri-view" id="tri-view" hidden aria-label="Drei Fassungen im Vergleich" data-i18n-label="triViewLabel">
+    <section class="tri-view" id="tri-view" hidden aria-label="Three versions compared" data-i18n-label="triViewLabel">
       <div class="tri-head" id="tri-head">
         <div class="tri-cap">
           <span class="tri-letter">A</span>
-          <span class="tri-cap-text"><span class="tri-role" data-i18n="colLeft">Alte Fassung</span><span class="tri-file" id="tri-file-a"></span></span>
-          <span class="tri-legend"><span class="tri-legend-del"></span><span data-i18n="triLegendA">im nächsten Schritt entfernt</span></span>
+          <span class="tri-cap-text"><span class="tri-role" data-i18n="colLeft">Old version</span><span class="tri-file" id="tri-file-a"></span></span>
+          <span class="tri-legend"><span class="tri-legend-del"></span><span data-i18n="triLegendA">removed in the next step</span></span>
         </div>
         <div class="tri-gap" aria-hidden="true"></div>
         <div class="tri-cap">
           <span class="tri-letter">B</span>
-          <span class="tri-cap-text"><span class="tri-role" data-i18n="colMiddle">Mittlere Fassung</span><span class="tri-file" id="tri-file-b"></span></span>
-          <span class="tri-legend"><span class="tri-legend-ins"></span><span data-i18n="triLegendB">grün = neu gegenüber A · rot = in C entfernt · amber = nur in B</span></span>
+          <span class="tri-cap-text"><span class="tri-role" data-i18n="colMiddle">Middle version</span><span class="tri-file" id="tri-file-b"></span></span>
+          <span class="tri-legend"><span class="tri-legend-ins"></span><span data-i18n="triLegendB">green = new against A · red = removed in C · amber = only in B</span></span>
         </div>
         <div class="tri-gap" aria-hidden="true"></div>
         <div class="tri-cap">
           <span class="tri-letter">C</span>
-          <span class="tri-cap-text"><span class="tri-role" data-i18n="colRight">Neue Fassung</span><span class="tri-file" id="tri-file-c"></span></span>
-          <span class="tri-legend"><span class="tri-legend-ins"></span><span data-i18n="triLegendC">grün = neu gegenüber B · blau = zurück auf A</span></span>
+          <span class="tri-cap-text"><span class="tri-role" data-i18n="colRight">New version</span><span class="tri-file" id="tri-file-c"></span></span>
+          <span class="tri-legend"><span class="tri-legend-ins"></span><span data-i18n="triLegendC">green = new against B · blue = back to A</span></span>
         </div>
       </div>
       <div class="tri-key" id="tri-key">
-        <span><i class="tri-key-swatch is-del"></i><span data-i18n="triKeyDel">Roter Durchstrich: in der nächsten Fassung entfernt</span></span>
-        <span><i class="tri-key-swatch is-ins"></i><span data-i18n="triKeyIns">Grün: gegenüber der vorigen Fassung ergänzt</span></span>
-        <span><i class="tri-key-swatch is-onlyb"></i><span data-i18n="triKeyOnlyB">Gelb: nur in B vorhanden</span></span>
-        <span><i class="tri-key-swatch is-restored"></i><span data-i18n="triKeyRestored">Blau: auf den Wortlaut von A zurückgesetzt</span></span>
+        <span><i class="tri-key-swatch is-del"></i><span data-i18n="triKeyDel">Red strikethrough: removed in the next version</span></span>
+        <span><i class="tri-key-swatch is-ins"></i><span data-i18n="triKeyIns">Green: added against the previous version</span></span>
+        <span><i class="tri-key-swatch is-onlyb"></i><span data-i18n="triKeyOnlyB">Amber: exists only in B</span></span>
+        <span><i class="tri-key-swatch is-restored"></i><span data-i18n="triKeyRestored">Blue: restored to A</span></span>
       </div>
       <div class="tri-scroll" id="tri-scroll" tabindex="0">
         <div class="tri-doc" id="tri-doc"></div>
@@ -4493,7 +4493,7 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
     </section>
 
     <section class="doc-pane-unified" id="pane-unified" tabindex="0" aria-label="Alte und neue Fassung">
-      <div class="pane-caption" id="cap-unified"><span data-i18n="paneUnifiedLabel">Alte und neue Fassung</span><span class="cap-sep" aria-hidden="true"> · </span><span class="cap-file" id="filename-unified"></span></div>
+      <div class="pane-caption" id="cap-unified"><span data-i18n="paneUnifiedLabel">Old and new version</span><span class="cap-sep" aria-hidden="true"> · </span><span class="cap-file" id="filename-unified"></span></div>
       <div class="doc-sheet" id="sheet-unified"></div>
     </section>
 
@@ -4503,172 +4503,172 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
     </div>
 
     <!-- Empty state = landing page. Visible without JS and to crawlers: scripts/build.py fills every
-         data-i18n / data-i18n-html element from src/js/01-i18n.js for the page language (/ = de, /en/ = en),
-         and the app re-translates it at runtime. The German text below is only a readable placeholder. -->
+         data-i18n / data-i18n-html element from the English dictionary in src/js/01-i18n.js,
+         and the app re-translates it at runtime when the visitor switches language. The German text below is only a readable placeholder. -->
     <div class="empty-launchpad landing" id="empty-launchpad">
       <div class="landing-inner">
         <div class="landing-first">
         <p class="lang-hint" id="lang-hint" hidden><a id="lang-hint-link" href="./"></a></p>
         <section class="landing-hero" aria-labelledby="landing-title">
-          <h1 class="landing-title" id="landing-title" tabindex="-1" data-i18n-html="heroTitle">Dokumente <del class="hero-del" aria-hidden="true" data-word="mühsam"></del> <ins class="hero-ins">einfach</ins> vergleichen.</h1>
-          <p class="landing-sub" data-i18n="heroSub">Jede Änderung Wort für Wort markiert. Ihre Dateien verlassen nie Ihr Gerät.</p>
+          <h1 class="landing-title" id="landing-title" tabindex="-1" data-i18n-html="heroTitle">Compare documents <del class="hero-del" aria-hidden="true" data-word="by hand"></del> <ins class="hero-ins">easily</ins>.</h1>
+          <p class="landing-sub" data-i18n="heroSub">Every change marked word by word. Your files never leave your device.</p>
 
           <div class="drop-slots">
           <div class="drop-slot" id="lp-slot-left" data-slot="a">
             <button type="button" class="drop-slot-btn" id="btn-empty-upload-left">
               <span class="drop-slot-head">
                 <span class="drop-slot-num" aria-hidden="true">1</span><span class="drop-slot-letter" aria-hidden="true">A</span>
-                <span class="drop-slot-title" id="lp-left-title" data-i18n="slotLeftTitle">Alte Fassung</span>
+                <span class="drop-slot-title" id="lp-left-title" data-i18n="slotLeftTitle">Old version</span>
               </span>
               <span class="drop-slot-hint" id="lp-left-hint"></span>
               <span class="drop-slot-cta">
-                <span class="drop-slot-cta-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="lp-left-cta" data-i18n="slotChoose">Datei wählen</span></span>
+                <span class="drop-slot-cta-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="lp-left-cta" data-i18n="slotChoose">Choose file</span></span>
               </span>
             </button>
-            <button type="button" class="drop-slot-clear" id="lp-clear-left" hidden aria-label="Alte Fassung entfernen" data-i18n-label="slotClearLeft"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <button type="button" class="drop-slot-clear" id="lp-clear-left" hidden aria-label="Remove old version" data-i18n-label="slotClearLeft"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
           <div class="drop-slot" id="lp-slot-middle" data-slot="b">
             <button type="button" class="drop-slot-btn" id="btn-empty-upload-middle">
               <span class="drop-slot-head">
                 <span class="drop-slot-num" aria-hidden="true">2</span><span class="drop-slot-letter" aria-hidden="true">B</span>
-                <span class="drop-slot-title" id="lp-middle-title" data-i18n="slotMiddleTitle">Mittlere Fassung</span>
+                <span class="drop-slot-title" id="lp-middle-title" data-i18n="slotMiddleTitle">Middle version</span>
               </span>
               <span class="drop-slot-hint" id="lp-middle-hint"></span>
               <span class="drop-slot-cta">
-                <span class="drop-slot-cta-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="lp-middle-cta" data-i18n="slotChoose">Datei wählen</span></span>
+                <span class="drop-slot-cta-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="lp-middle-cta" data-i18n="slotChoose">Choose file</span></span>
               </span>
             </button>
-            <button type="button" class="drop-slot-clear" id="lp-clear-middle" hidden aria-label="Mittlere Fassung entfernen" data-i18n-label="slotClearMiddle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <button type="button" class="drop-slot-clear" id="lp-clear-middle" hidden aria-label="Remove middle version" data-i18n-label="slotClearMiddle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
           <div class="drop-slot" id="lp-slot-right" data-slot="c">
             <button type="button" class="drop-slot-btn" id="btn-empty-upload-right">
               <span class="drop-slot-head">
                 <span class="drop-slot-num" aria-hidden="true">3</span><span class="drop-slot-letter" aria-hidden="true">C</span>
-                <span class="drop-slot-title" id="lp-right-title" data-i18n="slotRightTitle">Neue Fassung</span>
+                <span class="drop-slot-title" id="lp-right-title" data-i18n="slotRightTitle">New version</span>
               </span>
               <span class="drop-slot-hint" id="lp-right-hint"></span>
               <span class="drop-slot-cta">
-                <span class="drop-slot-cta-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="lp-right-cta" data-i18n="slotChoose">Datei wählen</span></span>
+                <span class="drop-slot-cta-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="lp-right-cta" data-i18n="slotChoose">Choose file</span></span>
               </span>
             </button>
-            <button type="button" class="drop-slot-clear" id="lp-clear-right" hidden aria-label="Neue Fassung entfernen" data-i18n-label="slotClearRight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <button type="button" class="drop-slot-clear" id="lp-clear-right" hidden aria-label="Remove new version" data-i18n-label="slotClearRight"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
           </div>
           <div class="landing-compare" id="landing-compare" hidden>
             <button type="button" class="btn btn-primary btn-lp-compare" id="btn-lp-compare">Compare</button>
             <span class="landing-compare-hint" id="lp-compare-hint"></span>
           </div>
-          <p class="landing-formats"><span data-i18n="slotHint">PDF, Word (.docx) oder Text</span><span class="fine-pointer-only" data-i18n="slotDrag"> · Dateien auch hierher ziehen</span></p>
+          <p class="landing-formats"><span data-i18n="slotHint">PDF, Word (.docx) or text</span><span class="fine-pointer-only" data-i18n="slotDrag"> · or drop the files here</span></p>
 
           <div class="landing-secondary">
             <button type="button" class="btn btn-load-sample" id="btn-lp-sample">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              <span data-i18n="loadSample">Beispiel ansehen</span>
+              <span data-i18n="loadSample">View example</span>
             </button>
-            <button type="button" class="btn-quiet btn-open-paste" id="btn-lp-paste" data-i18n="pasteText">Text einfügen</button>
-            <button type="button" class="btn-quiet btn-open-session" id="btn-lp-session" data-i18n="sessionOpen">Arbeitsstand öffnen…</button>
+            <button type="button" class="btn-quiet btn-open-paste" id="btn-lp-paste" data-i18n="pasteText">Paste text</button>
+            <button type="button" class="btn-quiet btn-open-session" id="btn-lp-session" data-i18n="sessionOpen">Open saved work…</button>
           </div>
-          <p class="landing-trust" data-i18n="trustLine">Kein Upload · Auch offline nutzbar · Kostenlos und Open Source (MIT) · Kein Tracking</p>
+          <p class="landing-trust" data-i18n="trustLine">No upload · Works offline · Free and open source (MIT) · No tracking</p>
         </section>
 
         <section class="landing-section" aria-labelledby="how-title">
-          <h2 id="how-title" data-i18n="howTitle">So funktioniert’s</h2>
+          <h2 id="how-title" data-i18n="howTitle">How it works</h2>
           <ol class="how-steps" role="list">
-            <li><span class="how-num" aria-hidden="true">1</span><span><strong data-i18n="how1Title">Zwei oder drei Fassungen wählen</strong> <span data-i18n="how1Text">Als PDF, Word-Datei oder eingefügten Text – auch drei Fassungen nebeneinander. Die Dateien werden nur in diesem Browser-Tab gelesen.</span></span></li>
-            <li><span class="how-num" aria-hidden="true">2</span><span><strong data-i18n="how2Title">Änderungen durchgehen</strong> <span data-i18n="how2Text">Entferntes ist rot durchgestrichen, Neues grün markiert. Jede Änderung können Sie annehmen oder ablehnen.</span></span></li>
-            <li><span class="how-num" aria-hidden="true">3</span><span><strong data-i18n="how3Title">Ergebnis sichern, wenn Sie es brauchen</strong> <span data-i18n="how3Text">Als saubere Endfassung (Word im Originalformat oder PDF) oder als Vergleich mit Änderungsverfolgung.</span></span></li>
+            <li><span class="how-num" aria-hidden="true">1</span><span><strong data-i18n="how1Title">Choose two or three versions</strong> <span data-i18n="how1Text">As PDF, Word file or pasted text – three versions side by side if you like. The files are only read inside this browser tab.</span></span></li>
+            <li><span class="how-num" aria-hidden="true">2</span><span><strong data-i18n="how2Title">Go through the changes</strong> <span data-i18n="how2Text">Removed text is struck through in red, added text is marked green. You can accept or reject each change.</span></span></li>
+            <li><span class="how-num" aria-hidden="true">3</span><span><strong data-i18n="how3Title">Save the result if you need it</strong> <span data-i18n="how3Text">As a clean final version (Word in the original format, or PDF) or as a comparison with tracked changes.</span></span></li>
           </ol>
         </section>
-        <button type="button" class="landing-more" id="landing-more" aria-label="Mehr erfahren" data-i18n-label="landingMore"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" class="landing-more" id="landing-more" aria-label="Learn more" data-i18n-label="landingMore"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
 
         <section class="landing-section" id="landing-local" aria-labelledby="local-title">
-          <h2 id="local-title" data-i18n="localTitle">Ihre Dokumente bleiben bei Ihnen</h2>
-          <p class="local-intro" data-i18n="localIntro">Online-Vergleichsdienste laden Ihre Dateien auf ihre Server. Doc Diff nicht: Gelesen und verglichen wird nur in Ihrem Browser. Ihre Dokumente erreichen keinen Server, weder unseren noch den eines Dritten. Das macht es geeignet für vertrauliche Verträge und erleichtert den Datenschutz (DSGVO).</p>
+          <h2 id="local-title" data-i18n="localTitle">Your documents stay with you</h2>
+          <p class="local-intro" data-i18n="localIntro">Online comparison services upload your files to their servers. Doc Diff doesn’t: everything is read and compared in your browser. Your documents reach no server, neither ours nor anyone else’s. That makes it suitable for confidential contracts and keeps data protection (GDPR) simple.</p>
           <div class="local-grid">
-            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3 data-i18n="local1Title">Kein Upload</h3><p data-i18n="local1Text">Ihr Browser sperrt jede Netzwerkverbindung aus der Seite heraus (Content-Security-Policy). Die Dateien liegen nur im Arbeitsspeicher dieses Tabs.</p></div>
-            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="m2 2 20 20"/></svg><h3 data-i18n="local2Title">Funktioniert offline</h3><p data-i18n="local2Text">Die ganze App ist eine einzige HTML-Datei. Herunterladen, Internet trennen, weiterarbeiten.</p></div>
-            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3 data-i18n="local3Title">Nichts gespeichert, nichts geteilt</h3><p data-i18n="local3Text">Kein Konto, keine Cookies, kein Tracking, kein Speicher im Browser. Schließen Sie den Tab, ist alles weg.</p></div>
-            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><h3 data-i18n="local4Title">Selbst nachprüfbar</h3><p data-i18n="local4Text">Der Quellcode ist offen (MIT). Im Reiter „Netzwerk“ der Entwicklerwerkzeuge sehen Sie: Beim Vergleichen geht keine Anfrage hinaus.</p></div>
+            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3 data-i18n="local1Title">No upload</h3><p data-i18n="local1Text">Your browser blocks every network connection from the page (Content Security Policy). The files only live in the memory of this tab.</p></div>
+            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="m2 2 20 20"/></svg><h3 data-i18n="local2Title">Works offline</h3><p data-i18n="local2Text">The whole app is a single HTML file. Download it, disconnect, keep working.</p></div>
+            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h3 data-i18n="local3Title">Nothing stored, nothing shared</h3><p data-i18n="local3Text">No account, no cookies, no tracking, no browser storage. Close the tab and everything is gone.</p></div>
+            <div class="local-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><h3 data-i18n="local4Title">Check it yourself</h3><p data-i18n="local4Text">The source code is open (MIT). The Network tab of your browser’s developer tools shows no request while you compare.</p></div>
           </div>
         </section>
 
         <section class="landing-section" id="landing-scope" aria-labelledby="scope-title">
-          <h2 id="scope-title" data-i18n="scopeTitle">Was es kann – und was nicht</h2>
+          <h2 id="scope-title" data-i18n="scopeTitle">What it can do – and what it can’t</h2>
           <div class="scope-grid">
             <div class="scope-col scope-can">
-              <h3 data-i18n="scopeCanTitle">Kann</h3>
+              <h3 data-i18n="scopeCanTitle">Can</h3>
               <ul role="list">
-                <li data-i18n="scopeCan1">PDFs mit Textebene, Word-Dateien (.docx) und reinen Text vergleichen – auch gemischt, etwa PDF mit Word</li>
-                <li data-i18n="scopeCan2">Änderungen Wort für Wort zeigen – auch geänderte Zahlen, Daten und Beträge</li>
-                <li data-i18n="scopeCan3">Seitenumbrüche wie im Original anzeigen; wiederkehrende Kopf- und Fußzeilen werden ausgeblendet</li>
-                <li data-i18n="scopeCan5">Verschobene Absätze als „verschoben“ kennzeichnen</li>
-                <li data-i18n="scopeCan6">Änderungen einzeln annehmen, ablehnen oder bearbeiten und als Word-Datei (.docx im Originalformat oder mit Änderungsverfolgung) oder PDF speichern</li>
-                <li data-i18n="scopeCan4">Ohne Internet arbeiten – als einzelne HTML-Datei</li>
+                <li data-i18n="scopeCan1">Compare PDFs with a text layer, Word files (.docx) and plain text – also mixed, e.g. a PDF against a Word file</li>
+                <li data-i18n="scopeCan2">Show changes word by word – including changed numbers, dates and amounts</li>
+                <li data-i18n="scopeCan3">Show page breaks as in the original; repeating headers and footers are left out</li>
+                <li data-i18n="scopeCan5">Mark moved paragraphs as “moved”</li>
+                <li data-i18n="scopeCan6">Accept, reject or edit changes one by one and save as a Word file (.docx in the original format or with tracked changes) or PDF</li>
+                <li data-i18n="scopeCan4">Work without internet – as a single HTML file</li>
               </ul>
             </div>
             <div class="scope-col scope-cannot">
-              <h3 data-i18n="scopeCannotTitle">Kann nicht</h3>
+              <h3 data-i18n="scopeCannotTitle">Can’t</h3>
               <ul role="list">
-                <li data-i18n="scopeCannot1">Gescannte PDFs lesen – es gibt keine Texterkennung (OCR)</li>
-                <li data-i18n="scopeCannot2">Alte Word-Dateien (.doc) öffnen – bitte vorher als .docx speichern</li>
-                <li data-i18n="scopeCannot3">Formatierung vergleichen – Fett, Kursiv, Tabellenlayout und Bilder werden ignoriert, verglichen wird nur der Text</li>
+                <li data-i18n="scopeCannot1">Read scanned PDFs – there is no text recognition (OCR)</li>
+                <li data-i18n="scopeCannot2">Open old Word files (.doc) – please save them as .docx first</li>
+                <li data-i18n="scopeCannot3">Compare formatting – bold, italics, table layout and images are ignored; only the text is compared</li>
               </ul>
             </div>
           </div>
         </section>
 
         <section class="landing-section" aria-labelledby="faq-title">
-          <h2 id="faq-title" data-i18n="faqTitle">Häufige Fragen</h2>
+          <h2 id="faq-title" data-i18n="faqTitle">Frequently asked questions</h2>
           <details class="faq-item">
-            <summary data-i18n="faqUploadQ">Wie kann ich prüfen, dass nichts hochgeladen wird?</summary>
+            <summary data-i18n="faqUploadQ">How can I check that nothing is uploaded?</summary>
             <div class="faq-answer" data-i18n-html="faqUploadA">
-              <p>Die Seite enthält eine Sicherheitsregel (Content-Security-Policy), mit der Ihr Browser jede Netzwerkverbindung aus der Seite heraus sperrt. Ihre Dateien werden nur im Arbeitsspeicher dieses Tabs gelesen und beim Schließen verworfen.</p>
-              <p>So prüfen Sie es selbst: Öffnen Sie die Entwicklerwerkzeuge Ihres Browsers (F12), wählen Sie den Reiter „Netzwerk“ und laden Sie dann ein Dokument – es erscheint keine Anfrage. Oder laden Sie die Offline-Datei herunter, trennen Sie die Internetverbindung und öffnen Sie sie: Alles funktioniert weiter.</p>
+              <p>The page contains a security rule (Content Security Policy) that makes your browser block every network connection from the page. Your files are only read into this tab’s memory and discarded when you close it.</p>
+              <p>To check it yourself: open your browser’s developer tools (F12), switch to the “Network” tab and then load a document – no request appears. Or download the offline file, disconnect from the internet and open it: everything keeps working.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faqOfflineQ">Kann ich Doc Diff offline nutzen?</summary>
+            <summary data-i18n="faqOfflineQ">Can I use Doc Diff offline?</summary>
             <div class="faq-answer" data-i18n-html="faqOfflineA">
-              <p>Ja. Laden Sie <a href="https://github.com/yixiouy/docdiff-cubed/releases/latest" rel="noopener noreferrer">DocDiffCubed.html</a> aus den Releases herunter (eine einzelne Datei, knapp 3&nbsp;MB) und öffnen Sie sie per Doppelklick im Browser – ohne Installation und ohne Internet.</p>
+              <p>Yes. Download <a href="https://github.com/yixiouy/docdiff-cubed/releases/latest" rel="noopener noreferrer">DocDiffCubed.html</a> from the releases (a single file of just under 3&nbsp;MB) and open it in your browser with a double-click – no installation and no internet needed.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faqMixedQ">Kann ich ein PDF direkt mit einer Word-Datei (.docx) vergleichen?</summary>
+            <summary data-i18n="faqMixedQ">Can I compare a PDF directly with a Word (.docx) file?</summary>
             <div class="faq-answer" data-i18n-html="faqMixedA">
-              <p>Ja. Alte und neue Fassung müssen nicht dasselbe Format haben: Sie können z.&nbsp;B. ein zurückgesendetes PDF direkt mit Ihrem eigenen Word-Entwurf (.docx) oder mit eingefügtem Text vergleichen. Wiederkehrende Kopf- und Fußzeilen sowie Seitenzahlen des PDFs werden automatisch ausgeblendet, damit sie nicht auf jeder Seite als Änderung erscheinen.</p>
+              <p>Yes. The old and the new version do not have to be in the same format: for example, you can compare a PDF returned by the other side directly with your own Word draft (.docx) or with pasted text. Repeating headers, footers and page numbers from the PDF are hidden automatically so they do not show up as changes on every page.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faqScanQ">Kann ich gescannte PDFs vergleichen?</summary>
+            <summary data-i18n="faqScanQ">Can I compare scanned PDFs?</summary>
             <div class="faq-answer" data-i18n-html="faqScanA">
-              <p>Nein. Doc Diff liest nur PDFs mit Textebene, also PDFs, in denen Sie Text markieren und kopieren können. Ein Scan ist ein Bild der Seite, und eine Texterkennung (OCR) ist nicht eingebaut. Solche Dateien werden mit einem Hinweis abgelehnt. Wandeln Sie den Scan vorher mit einem OCR-Programm in ein durchsuchbares PDF um.</p>
+              <p>No. Doc Diff only reads PDFs with a text layer, that is, PDFs in which you can select and copy text. A scan is an image of the page, and there is no built-in text recognition (OCR). Such files are rejected with a message. Convert the scan into a searchable PDF with an OCR program first.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faqWordQ">Kann ich die Änderungen in Word weiterbearbeiten?</summary>
+            <summary data-i18n="faqWordQ">Can I keep working on the changes in Word?</summary>
             <div class="faq-answer" data-i18n-html="faqWordA">
-              <p>Ja. Der Export „Word mit Änderungsverfolgung“ erzeugt eine .docx-Datei, in der jeder noch offene Unterschied als nachverfolgte Änderung steht. In Word oder LibreOffice können Sie die Änderungen einzeln annehmen oder ablehnen. Ist die neue Fassung eine Word-Datei, behält der Export deren Formatierung: Formatvorlagen, Nummerierung, Tabellen und Bilder bleiben erhalten. Aus PDF oder Text wird ein neu gesetztes Word-Dokument. Die Endfassung ohne Markierungen gibt es ebenso als Word-Datei.</p>
+              <p>Yes. The “Word with tracked changes” export creates a .docx file in which every difference that is still open is a tracked change. In Word or LibreOffice you can accept or reject each change. When the new version is a Word file, the export keeps its formatting: styles, numbering, tables and images stay as they were. From a PDF or text, a newly typeset Word document is created. The final version without marks is available as a Word file, too.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faqWhoQ">Wer steckt dahinter? Wo ist der Quellcode?</summary>
+            <summary data-i18n="faqWhoQ">Who is behind it? Where is the source code?</summary>
             <div class="faq-answer" data-i18n-html="faqWhoA">
-              <p>Doc Diff Cubed ist ein Fork von <a href="https://github.com/tschnorpfeil/docdiff" target="_blank" rel="noopener noreferrer">Doc Diff</a> von Tobias Schnorpfeil (MIT-Lizenz). Der Vergleichskern, PDF-/Word-Import, die Prüf-Schritte und die Exporte stammen aus dem Original; der Drei-Fassungen-Vergleich, die chinesische Oberfläche und die Drei-Wege-Exporte sind in diesem Fork hinzugekommen. Quellcode: <a href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+              <p>Doc Diff Cubed is a fork of <a href="https://github.com/tschnorpfeil/docdiff" target="_blank" rel="noopener noreferrer">Doc Diff</a> by Tobias Schnorpfeil (MIT licence). The comparison core, PDF/Word import, review steps and exports come from the original; the three-version comparison, the Chinese interface and the three-way exports were added in this fork. Source code: <a href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
             </div>
           </details>
         </section>
 
         <footer class="landing-footer">
-          <button type="button" class="lp-link btn-open-about" data-i18n="aboutFooter">Über Doc Diff Cubed</button>
+          <button type="button" class="lp-link btn-open-about" data-i18n="aboutFooter">About Doc Diff Cubed</button>
           <span aria-hidden="true">·</span>
-          <button type="button" class="lp-link btn-open-privacy" data-i18n="footerPrivacy">Datenschutz</button>
+          <button type="button" class="lp-link btn-open-privacy" data-i18n="footerPrivacy">Privacy</button>
           <span aria-hidden="true">·</span>
-          <a class="lp-link" href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer" data-i18n="footerSource">Quellcode auf GitHub</a>
+          <a class="lp-link" href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer" data-i18n="footerSource">Source code on GitHub</a>
           <span aria-hidden="true">·</span>
-          <a class="lp-link" href="https://github.com/tschnorpfeil/docdiff" target="_blank" rel="noopener noreferrer" data-i18n="footerCredit">Basiert auf Doc Diff (MIT)</a>
+          <a class="lp-link" href="https://github.com/tschnorpfeil/docdiff" target="_blank" rel="noopener noreferrer" data-i18n="footerCredit">Based on Doc Diff (MIT)</a>
           <span aria-hidden="true">·</span>
-          <span data-i18n="footerLicense">MIT-Lizenz</span>
+          <span data-i18n="footerLicense">MIT licence</span>
         </footer>
       </div>
     </div>
@@ -4678,16 +4678,16 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
         <div class="sheet-grabber" aria-hidden="true"></div>
         <div class="list-title-row">
           <h2 class="list-title" id="list-title">0 Änderungen</h2>
-          <button type="button" class="btn btn-ghost sheet-done" id="btn-close-sidebar-sheet"><span data-i18n="mobDone">Fertig</span></button>
+          <button type="button" class="btn btn-ghost sheet-done" id="btn-close-sidebar-sheet"><span data-i18n="mobDone">Done</span></button>
         </div>
-        <div class="tri-filters" id="tri-filters" hidden role="group" aria-label="Änderungen filtern" data-i18n-label="listFilterLabel">
-          <button type="button" class="tri-filter is-on" data-tri-filter="all"><span data-i18n="triFilterAll">Alle</span><span class="tri-filter-count" id="tri-count-all">0</span></button>
+        <div class="tri-filters" id="tri-filters" hidden role="group" aria-label="Filter changes" data-i18n-label="listFilterLabel">
+          <button type="button" class="tri-filter is-on" data-tri-filter="all"><span data-i18n="triFilterAll">All</span><span class="tri-filter-count" id="tri-count-all">0</span></button>
           <button type="button" class="tri-filter" data-tri-filter="ab"><span>A→B</span><span class="tri-filter-count" id="tri-count-ab">0</span></button>
           <button type="button" class="tri-filter" data-tri-filter="bc"><span>B→C</span><span class="tri-filter-count" id="tri-count-bc">0</span></button>
         </div>
         <div class="list-sub">
           <span class="list-progress" id="list-progress"></span>
-          <label class="sr-only" for="list-filter" data-i18n="listFilterLabel">Änderungen filtern</label>
+          <label class="sr-only" for="list-filter" data-i18n="listFilterLabel">Filter changes</label>
           <select class="list-filter-select" id="list-filter">
             <option value="all">Alle</option>
             <optgroup id="lf-group-status" label="Prüfstand">
@@ -4709,17 +4709,17 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
 
   <!-- ── 3. PHONE BOTTOM BAR (thumb zone) ─────────────────────────────────────────────── -->
   <div class="sheet-backdrop" id="mobile-sheet-backdrop" aria-hidden="true"></div>
-  <nav class="bottom-bar compare-only" id="mobile-bottom-bar" aria-label="Änderungen durchgehen" data-i18n-label="dockLabel">
-    <button type="button" class="bb-btn" id="mob-btn-prev" aria-label="Vorherige Änderung" data-i18n-label="prevLabel">
+  <nav class="bottom-bar compare-only" id="mobile-bottom-bar" aria-label="Go through the changes" data-i18n-label="dockLabel">
+    <button type="button" class="bb-btn" id="mob-btn-prev" aria-label="Previous change" data-i18n-label="prevLabel">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
     </button>
     <button type="button" class="bb-step" id="mob-step" aria-expanded="false" aria-controls="sidebar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span id="mob-step-count">0 von 0</span></button>
-    <button type="button" class="bb-btn" id="mob-btn-next" aria-label="Nächste Änderung" data-i18n-label="nextLabel">
+    <button type="button" class="bb-btn" id="mob-btn-next" aria-label="Next change" data-i18n-label="nextLabel">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button type="button" class="bb-export" id="mob-btn-export" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span data-i18n="exportBtn">Exportieren</span>
+      <span data-i18n="exportBtn">Export</span>
     </button>
   </nav>
 
@@ -4736,37 +4736,37 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
   <!-- ── PASTE / EDIT TEXT ────────────────────────────────────────────────────────────── -->
   <dialog class="prime-dialog" id="paste-modal" closedby="any" aria-labelledby="i18n-modal-paste-title">
     <div class="dialog-header">
-      <h2 class="dialog-title" id="i18n-modal-paste-title" data-i18n="modalPasteTitle">Text einfügen oder bearbeiten</h2>
-      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-modal" aria-label="Schließen" data-i18n-label="close">
+      <h2 class="dialog-title" id="i18n-modal-paste-title" data-i18n="modalPasteTitle">Paste or edit text</h2>
+      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-modal" aria-label="Close" data-i18n-label="close">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
     <div class="dialog-body">
       <div class="dialog-col">
-        <label for="textarea-left" id="i18n-modal-left-label" data-i18n="modalLeftLabel">Alte Fassung</label>
+        <label for="textarea-left" id="i18n-modal-left-label" data-i18n="modalLeftLabel">Old version</label>
         <textarea class="dialog-textarea" id="textarea-left" spellcheck="false" autofocus></textarea>
       </div>
       <div class="dialog-col">
-        <label for="textarea-middle" id="i18n-modal-middle-label" data-i18n="modalMiddleLabel">Mittlere Fassung</label>
+        <label for="textarea-middle" id="i18n-modal-middle-label" data-i18n="modalMiddleLabel">Middle version</label>
         <textarea class="dialog-textarea" id="textarea-middle" spellcheck="false"></textarea>
       </div>
       <div class="dialog-col">
-        <label for="textarea-right" id="i18n-modal-right-label" data-i18n="modalRightLabel">Neue Fassung</label>
+        <label for="textarea-right" id="i18n-modal-right-label" data-i18n="modalRightLabel">New version</label>
         <textarea class="dialog-textarea" id="textarea-right" spellcheck="false"></textarea>
       </div>
     </div>
     <div class="dialog-footer">
-      <button type="button" class="btn btn-ghost btn-open-session dialog-footer-start"><span data-i18n="sessionOpen">Arbeitsstand öffnen…</span></button>
-      <button type="button" class="btn" id="btn-cancel-modal"><span data-i18n="cancel">Abbrechen</span></button>
-      <button type="button" class="btn btn-primary" id="btn-apply-modal"><span data-i18n="compare">Vergleichen</span></button>
+      <button type="button" class="btn btn-ghost btn-open-session dialog-footer-start"><span data-i18n="sessionOpen">Open saved work…</span></button>
+      <button type="button" class="btn" id="btn-cancel-modal"><span data-i18n="cancel">Cancel</span></button>
+      <button type="button" class="btn btn-primary" id="btn-apply-modal"><span data-i18n="compare">Compare</span></button>
     </div>
   </dialog>
 
   <!-- ── HELP & SHORTCUTS ─────────────────────────────────────────────────────────────── -->
   <dialog class="prime-dialog dialog-md" id="help-modal" closedby="any" aria-labelledby="i18n-help-title">
     <div class="dialog-header">
-      <h2 class="dialog-title" id="i18n-help-title" tabindex="-1" autofocus data-i18n="helpTitle">Hilfe &amp; Tastenkürzel</h2>
-      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-help" aria-label="Schließen" data-i18n-label="close">
+      <h2 class="dialog-title" id="i18n-help-title" tabindex="-1" autofocus data-i18n="helpTitle">Help &amp; shortcuts</h2>
+      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-help" aria-label="Close" data-i18n-label="close">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
@@ -4774,29 +4774,29 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
       <div id="i18n-help-body"></div>
       <label class="help-setting">
         <input type="checkbox" id="chk-single-key-shortcuts" checked />
-        <span data-i18n="shortcutsToggle">Tastenkürzel mit einzelnen Buchstaben verwenden (J, K, A, R, /)</span>
+        <span data-i18n="shortcutsToggle">Use single-letter keyboard shortcuts (J, K, A, R, /)</span>
       </label>
     </div>
     <div class="dialog-footer">
-      <button type="button" class="btn" id="btn-help-sample"><span data-i18n="helpSampleBtn">Beispiel ansehen</span></button>
-      <button type="button" class="btn btn-primary" id="btn-ok-help"><span data-i18n="helpOkBtn">Verstanden</span></button>
+      <button type="button" class="btn" id="btn-help-sample"><span data-i18n="helpSampleBtn">View example</span></button>
+      <button type="button" class="btn btn-primary" id="btn-ok-help"><span data-i18n="helpOkBtn">Got it</span></button>
     </div>
   </dialog>
 
   <!-- ── ABOUT: fork, upstream and license ─────────────────────────────────────────── -->
   <dialog class="prime-dialog dialog-sm" id="about-modal" closedby="any" aria-labelledby="i18n-about-title">
     <div class="dialog-header">
-      <h2 class="dialog-title" id="i18n-about-title" tabindex="-1" autofocus data-i18n="aboutTitle">Über Doc Diff Cubed</h2>
-      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-about" aria-label="Schließen" data-i18n-label="close">
+      <h2 class="dialog-title" id="i18n-about-title" tabindex="-1" autofocus data-i18n="aboutTitle">About Doc Diff Cubed</h2>
+      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-about" aria-label="Close" data-i18n-label="close">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
     <div class="dialog-body-single">
       <div id="i18n-about-body" data-i18n-html="aboutBodyHtml">
-      <p><strong>Warum dieser Fork.</strong> Ich muss regelmäßig drei Fassungen desselben Artikels vergleichen: Original, bearbeiteter Entwurf und Endredaktion. Zwei-Fassungen-Werkzeuge zeigen immer nur ein Paar, deshalb habe ich Doc Diff um eine Drei-Fassungen-Ansicht erweitert.</p>
-      <p><strong>Basiert auf Doc Diff.</strong> Doc Diff Cubed ist ein unabhängiger, inoffizieller Fork von <a href="https://github.com/tschnorpfeil/docdiff" target="_blank" rel="noopener noreferrer">Doc Diff</a> von Tobias Schnorpfeil, veröffentlicht unter der MIT-Lizenz; Basis ist Doc Diff 1.7.0. Vergleichskern, PDF-/Word-Import, Prüf-Workflow und Exporte stammen aus dem Original; die Drei-Fassungen-Ansicht, die chinesische Oberfläche und die Drei-Wege-Exporte sind in diesem Fork hinzugekommen. Herzlichen Dank an Tobias Schnorpfeil dafür, das Projekt offen zugänglich gemacht zu haben – ohne ihn gäbe es diesen Fork nicht. Dieser Fork wird unabhängig gepflegt und vom Originalautor nicht unterstützt.</p>
-      <p><strong>Lizenz.</strong> MIT. Der ursprüngliche Copyright-Hinweis bleibt in <code>LICENSE</code> erhalten; die gebündelten Bibliotheken (PDF.js, Mammoth.js, jsdiff, Geist) stehen in <code>THIRD_PARTY_NOTICES.md</code> – auch ihren Autoren sei gedankt.</p>
-      <p>Quellcode, Releases und Fehlerliste: <a href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer">GitHub-Repository</a></p>
+      <p><strong>Why this fork exists.</strong> I regularly need to compare three versions of the same article: the original, an edited draft and a final revision. Two-version tools only ever show one pair, so I extended Doc Diff with a three-version view.</p>
+      <p><strong>Built on Doc Diff.</strong> Doc Diff Cubed is an independent, unofficial fork of <a href="https://github.com/tschnorpfeil/docdiff" target="_blank" rel="noopener noreferrer">Doc Diff</a> by Tobias Schnorpfeil, released under the MIT License; it is based on Doc Diff 1.7.0. The comparison core, PDF/Word import, review workflow and exports are his work; the three-version view, the Chinese interface and the three-way exports were added in this fork. Thank you, Tobias, for building Doc Diff and releasing it openly — this fork would not exist without it. This fork is maintained independently and is not endorsed by the original author.</p>
+      <p><strong>License.</strong> MIT. The original copyright notice is kept in <code>LICENSE</code>; the bundled libraries (PDF.js, Mammoth.js, jsdiff, Geist) are listed in <code>THIRD_PARTY_NOTICES.md</code> — thanks to their authors as well.</p>
+      <p>Source code, releases and issue tracker: <a href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer">GitHub repository</a></p>
     </div>
       <p class="about-version" id="about-version"></p>
     </div>
@@ -4808,16 +4808,16 @@ body.mode-tri.view-inline .tri-clause + .tri-clause { border-left: 0; }
   <!-- ── LEGAL & PRIVACY ──────────────────────────────────────────────────────────────── -->
   <dialog class="prime-dialog dialog-sm" id="privacy-modal" closedby="any" aria-labelledby="i18n-privacy-title">
     <div class="dialog-header">
-      <h2 class="dialog-title" id="i18n-privacy-title" tabindex="-1" autofocus data-i18n="privacyTitle">Datenschutz</h2>
-      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-privacy" aria-label="Schließen" data-i18n-label="close">
+      <h2 class="dialog-title" id="i18n-privacy-title" tabindex="-1" autofocus data-i18n="privacyTitle">Privacy</h2>
+      <button type="button" class="btn btn-icon btn-ghost" id="btn-close-privacy" aria-label="Close" data-i18n-label="close">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
     <div class="dialog-body-single" id="i18n-privacy-body" data-i18n-html="privacyBodyHtml">
-      <p><strong>Datenschutz:</strong><br/>Alle Dateien und Texte werden ausschließlich lokal im Arbeitsspeicher Ihres Browsers verarbeitet. Es werden keine Dokumente hochgeladen, keine Cookies gesetzt und keine Tracker genutzt.</p>
-      <p>Die Seite verbietet dem Browser jede Netzwerkverbindung (<code>connect-src 'none'</code>). Im Reiter „Netzwerk“ der Entwicklerwerkzeuge sehen Sie: Beim Vergleichen entsteht keine Anfrage.</p>
-      <p>Gespeicherte Arbeitsstände (<code>.docdiff</code>) und Exporte enthalten den Dokumenttext – bewahren Sie sie so sorgfältig auf wie die Dokumente selbst. Beim Aufruf einer auf GitHub Pages gehosteten Kopie verarbeitet GitHub technisch notwendige Verbindungsdaten wie jeder Webserver; die heruntergeladene Datei vermeidet auch das.</p>
-      <p>Quellcode und Fehlermeldungen: <a href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+      <p><strong>Privacy:</strong><br/>All files and texts are processed strictly locally in your browser's memory. No documents are uploaded, no cookies are set, and no analytics or tracking are used.</p>
+      <p>The page forbids the browser any network connection (<code>connect-src 'none'</code>). Open the Network tab of the developer tools while comparing: no request is made.</p>
+      <p>Saved sessions (<code>.docdiff</code>) and exports contain the document text – store them as carefully as the documents themselves. If you open a copy hosted on GitHub Pages, GitHub processes standard connection data like any web server; the downloaded file avoids even that.</p>
+      <p>Source code and issue tracker: <a href="https://github.com/yixiouy/docdiff-cubed" target="_blank" rel="noopener noreferrer">GitHub</a></p>
     </div>
     <div class="dialog-footer">
       <button type="button" class="btn btn-primary" id="btn-ok-privacy">OK</button>
@@ -6822,18 +6822,9 @@ for (const lang of Object.keys(SAMPLES)) {
   }
 }
 
-// A page built for one language (/en/) says so with data-page-lang; otherwise follow the browser.
-const pageLang = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-page-lang') : null;
-const browserLang = typeof navigator !== 'undefined' && navigator.language
-  ? navigator.language.toLowerCase()
-  : '';
-const initialLang = pageLang === 'en' || pageLang === 'de'
-  ? pageLang
-  : browserLang.startsWith('zh')
-  ? 'zh'
-  : browserLang.startsWith('de')
-  ? 'de'
-  : 'en';
+// The app opens in English regardless of the browser language. The language menu switches
+// to German or Chinese at runtime; no preference is persisted.
+const initialLang = 'en';
 
 // Chinese sample contract for the zh UI. Uses the same intake markers as the de/en samples.
 const PAGE = '\u001E';
@@ -18238,22 +18229,6 @@ function clearComparison() {
   if (typeof syncExportAvailability === 'function') syncExportAvailability();
   if (typeof announce === 'function') announce(t('announceNewComparison'));
 }
-
-// A hosted page pinned to one language points browsers set to the other language to their page.
-(function showOtherLanguagePageHint() {
-  const hint = document.getElementById('lang-hint');
-  const link = document.getElementById('lang-hint-link');
-  if (!hint || !link || !pageLang || !/^https?:$/.test(location.protocol)) return;
-  const rawLang = (navigator.language || '').toLowerCase();
-  // There is no hosted Chinese page, so do not point Chinese browsers at the English one.
-  if (rawLang.startsWith('zh')) return;
-  const browserLang = rawLang.startsWith('de') ? 'de' : 'en';
-  if (browserLang === pageLang) return;
-  link.textContent = I18N[browserLang].otherPageHint;
-  link.lang = browserLang;
-  link.href = pageLang === 'de' ? 'en/' : '../';
-  hint.hidden = false;
-})();
 
 function setLanguage(next) {
   if (!I18N[next] || next === state.lang) return;

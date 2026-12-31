@@ -8,8 +8,9 @@ distributed as one downloadable HTML file (GitHub Releases) and as the same bund
 Pages; there is no separate website build, so the page carries no canonical URL, hreflang
 alternates or structured site data.
 
-The static HTML is rendered in German: that is what crawlers, no-JS visitors and the first
-paint see. The app translates every text at runtime and stores the chosen language.
+The static HTML is rendered in English: that is what crawlers, no-JS visitors and the first
+paint see. The app opens in English by default and translates every text at runtime when the
+visitor picks another language; no preference is stored.
 """
 import base64
 import html
@@ -102,11 +103,10 @@ def load_i18n() -> dict:
 
 
 def render_static_text(template: str, strings: dict) -> str:
-    """Fills data-i18n / data-i18n-html elements and data-i18n-label attributes (German).
+    """Fills data-i18n / data-i18n-html elements and data-i18n-label attributes (English).
 
-    The static text is a readable, no-JS placeholder; the app re-renders it for the language
-    stored in the browser. German is the source language of the original project and of every
-    string in src/js/01-i18n.js.
+    The static text is the default view for crawlers, no-JS visitors and the first paint. The
+    app re-renders it at runtime if the visitor switches language.
     """
 
     def element(m: re.Match) -> str:
@@ -147,14 +147,14 @@ def build_page() -> str:
     pdf_worker_js = read_text(os.path.join(LIB_DIR, "pdf.worker.min.js"))
     mammoth_js = read_text(os.path.join(LIB_DIR, "mammoth.browser.min.js"))
 
-    strings_de = load_i18n()["de"]
-    page = render_static_text(template, strings_de)
+    strings_en = load_i18n()["en"]
+    page = render_static_text(template, strings_en)
     page = re.sub(
         r"__I18N:(\w+)__",
-        lambda m: html.escape(strings_de[m.group(1)], quote=True),
+        lambda m: html.escape(strings_en[m.group(1)], quote=True),
         page,
     )
-    page = page.replace("__HTML_ATTRS__", 'lang="de"').replace("__LANG_LABEL__", "English")
+    page = page.replace("__HTML_ATTRS__", 'lang="en"').replace("__LANG_LABEL__", "English")
     # App sources go in first so vendor code can never be scanned for placeholders.
     page = (
         page.replace("__APP_CSS__", app_css)

@@ -2,10 +2,10 @@
 /**
  * Automated security, privacy and build integrity checks for Doc Diff Cubed.
  *
- * The fork ships as one self-contained HTML file (GitHub Releases), not as a hosted website.
- * These checks therefore verify the single bundle: no network capability, no persistence,
- * no links back to the upstream author's website, all three languages in sync, and the diff /
- * export / session unit tests.
+ * The fork ships as one self-contained HTML file (GitHub Releases and GitHub Pages).
+ * These checks verify the single bundle: no network capability, no persistence,
+ * no links back to the upstream author's website, all three languages in sync, English as the
+ * default page language, and the diff / export / session unit tests.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +27,9 @@ const leftover = bundle.match(/__[A-Z][A-Z0-9_]*(?::\w+)?__/g) || [];
 assert.deepEqual([...new Set(leftover)], [], `Unreplaced placeholders: ${[...new Set(leftover)].join(', ')}`);
 
 // 2. Security & Privacy invariants
-assert.ok(bundle.includes('<html lang="de">'), 'DocDiffCubed.html must be a browser-language page (no data-page-lang)');
+assert.ok(bundle.includes('<html lang="en">'), 'DocDiffCubed.html must render its static page in English');
+assert.ok(!bundle.includes('data-page-lang'), 'Default language must not depend on a per-page language pin');
+assert.ok(bundle.includes("const initialLang = 'en';"), 'The app must open in English regardless of browser language');
 assert.ok(
   bundle.includes("connect-src 'none'"),
   "CSP must enforce connect-src 'none' to block outbound network traffic"
@@ -131,7 +133,7 @@ const metaContent = (head, attr, name) => {
   return decodeEntities(all[0][1]);
 };
 
-const strings = I18N.de;
+const strings = I18N.en;
 const bodyStart = bundle.indexOf('<body');
 const head = bundle.slice(0, bodyStart);
 const firstScript = bundle.indexOf('<script>', bodyStart);
@@ -151,14 +153,14 @@ assert.equal(metaContent(head, 'name', 'application-name'), 'Doc Diff Cubed');
 assert.ok(head.includes('<meta name="theme-color"'), 'theme-color missing');
 assert.ok(!/rel="canonical"|hreflang=/.test(head), 'A single offline file must not declare canonical/hreflang URLs');
 
-// Static landing text is rendered from i18n (what crawlers and no-JS visitors see)
+// Static landing text is rendered from the English i18n dictionary (default for crawlers and no-JS visitors)
 let rendered = 0;
 for (const m of staticMarkup.matchAll(/<(\w+)[^>]*?\sdata-i18n(-html)?="(\w+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
   const [, , isHtml, key, inner] = m;
   assert.ok(key in strings, `unknown i18n key ${key}`);
   const expected = resolveLinks(strings[key]);
-  if (isHtml) assert.equal(inner, expected, `data-i18n-html="${key}" not rendered for de`);
-  else assert.equal(decodeEntities(inner), expected, `data-i18n="${key}" not rendered for de`);
+  if (isHtml) assert.equal(inner, expected, `data-i18n-html="${key}" not rendered for en`);
+  else assert.equal(decodeEntities(inner), expected, `data-i18n="${key}" not rendered for en`);
   rendered++;
 }
 assert.ok(rendered > 40, `expected the landing text to be rendered (${rendered} elements)`);
